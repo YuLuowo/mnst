@@ -1,11 +1,7 @@
 "use client";
 
 import { API_BASE_URL } from "@/lib/api";
-import {
-  EX_COUNTER_SYNC_EVENT,
-  type ExCounterData,
-  type ExCounterMap,
-} from "@/lib/ex-counter-store";
+import { EX_COUNTER_SYNC_EVENT, type ExCounterMap } from "@/lib/ex-counter-store";
 import type { QuestProgressMap } from "@/lib/local-store";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import type * as React from "react";
@@ -37,6 +33,7 @@ const AuthContext = createContext<AuthContextValue>({
 const OWNED_KEY = "mnst:owned-monsters:v1";
 const PROGRESS_KEY = "mnst:quest-progress:v1";
 const EX_KEY = "mnst:ex-counter:v1";
+const SYNCED_USER_KEY = "mnst:synced-user-id:v1";
 const LOCAL_SYNC_EVENT = "mnst:local-store-updated";
 
 function safeRead<T>(key: string, fallback: T): T {
@@ -90,74 +87,75 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  // Initial session check + merge cloud data with localStorage
+  /**
+   * 從雲端拉取最新資料並覆寫本機快取（以雲端為單一真相來源，避免舊裝置把已歸零/已刪除資料復活）
+   */
+  const pullFromCloud = useCallback(
+    async (userId: string) => {
+      setSyncing(true);
+      isHydratingRef.current = true;
+      try {
+        const syncRes = await fetch(`${API_BASE_URL}/me/sync`, {
+          credentials: "include",
+          cache: "no-store",
+        });
+        if (!syncRes.ok) return;
+
+        const cloud = (await syncRes.json()) as {
+          ownedMonsters: number[];
+          questProgress: QuestProgressMap;
+          exCounters: ExCounterMap;
+        };
+
+        const prevSyncedUser = window.localStorage.getItem(SYNCED_USER_KEY);
+        const cloudIsEmpty =
+          cloud.ownedMonsters.length === 0 &&
+          Object.keys(cloud.questProgress).length === 0 &&
+          Object.keys(cloud.exCounters).length === 0;
+
+        // 僅當「首次於此裝置登入」且「雲端完全為空」時，才將離線暫存資料上傳初始化雲端
+        if (prevSyncedUser !== userId && cloudIsEmpty) {
+          window.localStorage.setItem(SYNCED_USER_KEY, userId);
+          isHydratingRef.current = false;
+          await pushAllToCloud();
+          return;
+        }
+
+        // 其他所有情況（含跨裝置重整、歸零重設、刪除紀錄）一律以雲端為準
+        window.localStorage.setItem(OWNED_KEY, JSON.stringify(cloud.ownedMonsters));
+        window.localStorage.setItem(PROGRESS_KEY, JSON.stringify(cloud.questProgress));
+        window.localStorage.setItem(EX_KEY, JSON.stringify(cloud.exCounters));
+        window.localStorage.setItem(SYNCED_USER_KEY, userId);
+
+        window.dispatchEvent(new CustomEvent(LOCAL_SYNC_EVENT, { detail: { source: "cloud" } }));
+        window.dispatchEvent(
+          new CustomEvent(EX_COUNTER_SYNC_EVENT, { detail: { source: "cloud" } }),
+        );
+      } finally {
+        isHydratingRef.current = false;
+        setSyncing(false);
+      }
+    },
+    [pushAllToCloud],
+  );
+
+  // Initial session check + pull from cloud
   useEffect(() => {
     let cancelled = false;
 
     async function init() {
       try {
-        const res = await fetch(`${API_BASE_URL}/auth/me`, { credentials: "include" });
+        const res = await fetch(`${API_BASE_URL}/auth/me`, {
+          credentials: "include",
+          cache: "no-store",
+        });
         if (!res.ok) return;
         const data = (await res.json()) as { user: AuthUser | null };
         if (cancelled) return;
         setUser(data.user);
 
         if (data.user) {
-          setSyncing(true);
-          isHydratingRef.current = true;
-          try {
-            const syncRes = await fetch(`${API_BASE_URL}/me/sync`, { credentials: "include" });
-            if (syncRes.ok && !cancelled) {
-              const cloud = (await syncRes.json()) as {
-                ownedMonsters: number[];
-                questProgress: QuestProgressMap;
-                exCounters: ExCounterMap;
-              };
-
-              // 1. Merge owned monsters (union)
-              const localOwned = safeRead<number[]>(OWNED_KEY, []);
-              const mergedOwned = [...new Set([...cloud.ownedMonsters, ...localOwned])];
-              window.localStorage.setItem(OWNED_KEY, JSON.stringify(mergedOwned));
-
-              // 2. Merge quest progress (OR)
-              const localProgress = safeRead<QuestProgressMap>(PROGRESS_KEY, {});
-              const mergedProgress: QuestProgressMap = { ...cloud.questProgress };
-              for (const [k, v] of Object.entries(localProgress)) {
-                const prev = mergedProgress[k] ?? { cleared: false, luckMax: false };
-                mergedProgress[k] = {
-                  cleared: prev.cleared || v.cleared,
-                  luckMax: prev.luckMax || v.luckMax,
-                };
-              }
-              window.localStorage.setItem(PROGRESS_KEY, JSON.stringify(mergedProgress));
-
-              // 3. Merge EX counters (keep entry with higher runs/encounters)
-              const localEx = safeRead<ExCounterMap>(EX_KEY, {});
-              const mergedEx: ExCounterMap = { ...cloud.exCounters };
-              for (const [id, localData] of Object.entries(localEx)) {
-                const cloudData = mergedEx[id] as ExCounterData | undefined;
-                if (
-                  !cloudData ||
-                  localData.runs > (cloudData.runs ?? 0) ||
-                  localData.encounters > (cloudData.encounters ?? 0)
-                ) {
-                  mergedEx[id] = localData;
-                }
-              }
-              window.localStorage.setItem(EX_KEY, JSON.stringify(mergedEx));
-
-              window.dispatchEvent(new CustomEvent(LOCAL_SYNC_EVENT));
-              window.dispatchEvent(new CustomEvent(EX_COUNTER_SYNC_EVENT));
-            }
-          } finally {
-            isHydratingRef.current = false;
-            setSyncing(false);
-          }
-
-          // Push merged state back so cloud has any offline changes
-          if (!cancelled) {
-            void pushAllToCloud();
-          }
+          await pullFromCloud(data.user.id);
         }
       } catch {
         // Offline or unauthenticated
@@ -170,17 +168,31 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [pushAllToCloud]);
+  }, [pullFromCloud]);
 
-  // Auto-sync whenever user edits Box, Quest Progress, or EX Counter
+  // 切回分頁時自動從雲端拉取最新進度（手機改完切回電腦免手動 F5）
   useEffect(() => {
     if (!user) return;
-    const scheduleSync = () => {
-      if (isHydratingRef.current) return;
+    const onVisible = () => {
+      if (document.visibilityState === "visible" && !timerRef.current) {
+        void pullFromCloud(user.id);
+      }
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, [user, pullFromCloud]);
+
+  // 僅在本機使用者主動操作（source === "local"）時推送至雲端
+  useEffect(() => {
+    if (!user) return;
+    const scheduleSync = (e: Event) => {
+      const detail = (e as CustomEvent<{ source?: string }>).detail;
+      if (detail?.source !== "local" || isHydratingRef.current) return;
       if (timerRef.current) clearTimeout(timerRef.current);
       timerRef.current = setTimeout(() => {
+        timerRef.current = null;
         void pushAllToCloud();
-      }, 800);
+      }, 300);
     };
 
     window.addEventListener(LOCAL_SYNC_EVENT, scheduleSync);
@@ -188,7 +200,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => {
       window.removeEventListener(LOCAL_SYNC_EVENT, scheduleSync);
       window.removeEventListener(EX_COUNTER_SYNC_EVENT, scheduleSync);
-      if (timerRef.current) clearTimeout(timerRef.current);
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+        timerRef.current = null;
+      }
     };
   }, [user, pushAllToCloud]);
 
@@ -203,6 +218,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         credentials: "include",
       });
     } finally {
+      window.localStorage.removeItem(SYNCED_USER_KEY);
       setUser(null);
     }
   }, []);

@@ -78,18 +78,9 @@ export class UserDataService {
       updatedAt: new Date(),
     }));
 
+    await this.db.delete(userQuestProgress).where(eq(userQuestProgress.userId, userId));
     if (rows.length > 0) {
-      await this.db
-        .insert(userQuestProgress)
-        .values(rows)
-        .onConflictDoUpdate({
-          target: [userQuestProgress.userId, userQuestProgress.questKey],
-          set: {
-            cleared: sql`excluded.cleared`,
-            luckMax: sql`excluded.luck_max`,
-            updatedAt: sql`excluded.updated_at`,
-          },
-        });
+      await this.db.insert(userQuestProgress).values(rows).onConflictDoNothing();
     }
     return { count: rows.length };
   }
@@ -102,17 +93,9 @@ export class UserDataService {
       updatedAt: new Date(),
     }));
 
+    await this.db.delete(userExCounters).where(eq(userExCounters.userId, userId));
     if (rows.length > 0) {
-      await this.db
-        .insert(userExCounters)
-        .values(rows)
-        .onConflictDoUpdate({
-          target: [userExCounters.userId, userExCounters.counterId],
-          set: {
-            data: sql`excluded.data`,
-            updatedAt: sql`excluded.updated_at`,
-          },
-        });
+      await this.db.insert(userExCounters).values(rows).onConflictDoNothing();
     }
     return { count: rows.length };
   }

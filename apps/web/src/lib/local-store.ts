@@ -28,7 +28,7 @@ function writeJson(key: string, value: unknown): void {
   if (typeof window === "undefined") return;
   try {
     window.localStorage.setItem(key, JSON.stringify(value));
-    window.dispatchEvent(new CustomEvent(SYNC_EVENT, { detail: { key } }));
+    window.dispatchEvent(new CustomEvent(SYNC_EVENT, { detail: { key, source: "local" } }));
   } catch {
     // Ignore storage quota errors
   }

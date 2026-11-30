@@ -28,10 +28,11 @@ export interface ExCounterData {
   minStreak: number | null;
   maxStreak: number | null;
   history: ExEncounterRecord[];
+  updatedAt?: string;
 }
 
 export interface ExCounterSettings {
-  /** 連續出現時是否以 0 連槓計（點擊遭遇時會自動 +1 總周回） */
+  /** 連續出現時是否計為 0 場（記錄出現時自動 +1 總場數） */
   zeroStreakMode: boolean;
 }
 
@@ -49,6 +50,7 @@ export function createEmptyExCounter(): ExCounterData {
     minStreak: null,
     maxStreak: null,
     history: [],
+    updatedAt: new Date().toISOString(),
   };
 }
 
@@ -68,7 +70,7 @@ function writeJson(key: string, value: unknown): void {
   try {
     window.localStorage.setItem(key, JSON.stringify(value));
     if (key === STORAGE_KEY) {
-      window.dispatchEvent(new CustomEvent(EX_COUNTER_SYNC_EVENT));
+      window.dispatchEvent(new CustomEvent(EX_COUNTER_SYNC_EVENT, { detail: { source: "local" } }));
     }
   } catch {
     // ignore quota errors
@@ -91,12 +93,15 @@ export function useExCounters() {
 
   const updateCounter = useCallback(
     (id: string, updater: (prev: ExCounterData) => ExCounterData) => {
-      setCounters((prev) => {
-        const current = prev[id] ?? createEmptyExCounter();
-        const next = { ...prev, [id]: updater(current) };
-        writeJson(STORAGE_KEY, next);
-        return next;
-      });
+      const currentMap = readJson<ExCounterMap>(STORAGE_KEY, {});
+      const current = currentMap[id] ?? createEmptyExCounter();
+      const updated: ExCounterData = {
+        ...updater(current),
+        updatedAt: new Date().toISOString(),
+      };
+      const nextMap: ExCounterMap = { ...currentMap, [id]: updated };
+      setCounters(nextMap);
+      writeJson(STORAGE_KEY, nextMap);
     },
     [],
   );
