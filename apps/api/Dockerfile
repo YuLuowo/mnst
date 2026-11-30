@@ -1,12 +1,13 @@
 # Multi-stage Dockerfile for Railway (@mnst/api)
 FROM node:22-alpine AS base
+ENV PNPM_HOME="/pnpm"
+ENV PATH="$PNPM_HOME:$PATH"
 RUN corepack enable && corepack prepare pnpm@11.3.0 --activate
 
 FROM base AS pruner
 WORKDIR /app
-RUN pnpm add -g turbo@^2.5.0
 COPY . .
-RUN turbo prune @mnst/api --docker
+RUN pnpm dlx turbo@^2.5.0 prune @mnst/api --docker
 
 FROM base AS builder
 WORKDIR /app
