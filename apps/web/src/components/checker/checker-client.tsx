@@ -74,11 +74,9 @@ export function CheckerClient({ questTiers, exQuests }: CheckerClientProps) {
     const allExItems = exList.flatMap(([, items]) => items);
 
     let tierCleared = 0;
-    let tierLuckMax = 0;
     for (const item of allTierItems) {
       const state = progress[`star-tomb:${item.monsterNumber}`];
       if (state?.cleared) tierCleared++;
-      if (state?.luckMax) tierLuckMax++;
     }
 
     let exCleared = 0;
@@ -92,7 +90,6 @@ export function CheckerClient({ questTiers, exQuests }: CheckerClientProps) {
     return {
       tierTotal: allTierItems.length,
       tierCleared,
-      tierLuckMax,
       exTotal: allExItems.length,
       exCleared,
       exLuckMax,
@@ -104,7 +101,6 @@ export function CheckerClient({ questTiers, exQuests }: CheckerClientProps) {
       {
         label: "破界星墓（總計）",
         cleared: stats.tierCleared,
-        luckMax: stats.tierLuckMax,
         total: stats.tierTotal,
       },
       ...exList.map(([category, items]) => {
@@ -178,8 +174,7 @@ export function CheckerClient({ questTiers, exQuests }: CheckerClientProps) {
                 />
               </div>
               <p className="mt-2 text-xs text-zinc-500">
-                已通關 {stats.tierCleared} / {stats.tierTotal} · 已極運 {stats.tierLuckMax} /{" "}
-                {stats.tierTotal}
+                已通關 {stats.tierCleared} / {stats.tierTotal} 關
               </p>
             </CardContent>
           </Card>
@@ -259,12 +254,12 @@ export function CheckerClient({ questTiers, exQuests }: CheckerClientProps) {
                           </p>
                         </div>
                       </div>
-                      <div className="mt-3 grid grid-cols-2 gap-2">
+                      <div className="mt-3">
                         <button
                           type="button"
                           onClick={() => toggleQuestStatus(key, "cleared")}
                           className={cn(
-                            "inline-flex items-center justify-center gap-1 rounded-lg border py-1.5 text-xs font-medium transition-colors cursor-pointer",
+                            "inline-flex w-full items-center justify-center gap-1.5 rounded-lg border py-1.5 text-xs font-medium transition-colors cursor-pointer",
                             state.cleared
                               ? "border-zinc-950 bg-zinc-950 text-white"
                               : "border-zinc-200 bg-white text-zinc-600 hover:border-zinc-400",
@@ -272,19 +267,6 @@ export function CheckerClient({ questTiers, exQuests }: CheckerClientProps) {
                         >
                           <Check className="h-3.5 w-3.5" />
                           {state.cleared ? "已通關" : "標記通關"}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => toggleQuestStatus(key, "luckMax")}
-                          className={cn(
-                            "inline-flex items-center justify-center gap-1 rounded-lg border py-1.5 text-xs font-medium transition-colors cursor-pointer",
-                            state.luckMax
-                              ? "border-zinc-950 bg-zinc-950 text-white"
-                              : "border-zinc-200 bg-white text-zinc-600 hover:border-zinc-400",
-                          )}
-                        >
-                          <Crown className="h-3.5 w-3.5" />
-                          {state.luckMax ? "已極運" : "標記極運"}
                         </button>
                       </div>
                     </div>
@@ -297,7 +279,12 @@ export function CheckerClient({ questTiers, exQuests }: CheckerClientProps) {
 
         {/* EX Quest Sections */}
         <div className="space-y-6 border-t border-zinc-200 pt-8">
-          <h2 className="text-lg font-bold text-zinc-950">EX 關卡一覽</h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-lg font-bold text-zinc-950">EX 關卡一覽</h2>
+            <Button asChild variant="outline" size="sm">
+              <Link href="/tools/ex-counter">前往 EX 周回計數器 →</Link>
+            </Button>
+          </div>
           {exList.map(([category, items]) => (
             <div key={category} className="space-y-3">
               <div className="flex items-center gap-2">

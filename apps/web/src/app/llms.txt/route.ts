@@ -29,6 +29,7 @@ export async function GET() {
     `- 所持角色 Box 與破界星墓/EX 制霸檢核表：${SITE_URL}/checker`,
     `- 4 人隊伍編成與作業分享器：${SITE_URL}/team-builder`,
     `- 英雄果實加擊計算機：${SITE_URL}/tools/fruits`,
+    `- EX 周回與出現計數器（含長條圖與 PNG 匯出）：${SITE_URL}/tools/ex-counter`,
     "",
     "## 支援篩選維度",
     `- 屬性：${ELEMENTS.join("、")}`,

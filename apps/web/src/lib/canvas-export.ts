@@ -3,7 +3,7 @@
 export interface ProgressCardItem {
   label: string;
   cleared: number;
-  luckMax: number;
+  luckMax?: number;
   total: number;
 }
 
@@ -65,11 +65,11 @@ export function downloadProgressCardPng(sections: ProgressCardItem[]): void {
     ctx.fillStyle = "#52525b";
     ctx.font = "16px ui-monospace, SFMono-Regular, monospace";
     ctx.textAlign = "right";
-    ctx.fillText(
-      `已通關 ${sec.cleared}/${sec.total} (${pct}%)  ·  極運 ${sec.luckMax}/${sec.total}`,
-      width - 56,
-      y,
-    );
+    const rightText =
+      sec.luckMax !== undefined
+        ? `已通關 ${sec.cleared}/${sec.total} (${pct}%)  ·  極運 ${sec.luckMax}/${sec.total}`
+        : `已通關 ${sec.cleared}/${sec.total} (${pct}%)`;
+    ctx.fillText(rightText, width - 56, y);
 
     // Bar track
     const barY = y + 22;
@@ -200,6 +200,171 @@ export function downloadTeamCardPng(
 
   const link = document.createElement("a");
   link.download = `mnst-team-${Date.now()}.png`;
+  link.href = canvas.toDataURL("image/png");
+  link.click();
+}
+
+export interface ExCounterExportPayload {
+  title: string;
+  category: string;
+  runs: number;
+  currentStreak: number;
+  encounters: number;
+  luck: number;
+  defeats: number;
+  treasureCount: number;
+  luckyResultCount: number;
+  minStreak: number | null;
+  maxStreak: number | null;
+  historyStreaks: number[];
+}
+
+export function downloadExCounterCardPng(payload: ExCounterExportPayload): void {
+  const width = 1040;
+  const hasChart = payload.historyStreaks.length > 0;
+  const height = hasChart ? 640 : 410;
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, width, height);
+
+  ctx.strokeStyle = "#e4e4e7";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(20, 20, width - 40, height - 40);
+
+  // Header
+  ctx.fillStyle = "#09090b";
+  ctx.fillRect(54, 48, 40, 40);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 20px ui-monospace, monospace";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("M", 74, 69);
+
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#09090b";
+  ctx.font = "bold 28px 'Noto Sans TC', system-ui, sans-serif";
+  ctx.fillText(`${payload.title} · EX 周回紀錄`, 110, 64);
+
+  ctx.fillStyle = "#71717a";
+  ctx.font = "14px ui-monospace, monospace";
+  ctx.fillText(
+    `${payload.category}  ·  mnst.yuluowo.com/tools/ex-counter  ·  ${new Date().toLocaleDateString("zh-TW")}`,
+    110,
+    92,
+  );
+
+  const encounterRate =
+    payload.runs > 0 ? ((payload.encounters / payload.runs) * 100).toFixed(2) : "0.00";
+  const winCount = Math.max(0, payload.encounters - payload.defeats);
+  const treasureRate = winCount > 0 ? ((payload.treasureCount / winCount) * 100).toFixed(1) : "0.0";
+  const luckyRate = winCount > 0 ? ((payload.luckyResultCount / winCount) * 100).toFixed(1) : "0.0";
+
+  const metrics: Array<{ label: string; value: string; sub?: string }> = [
+    { label: "連續未出場數", value: String(payload.currentStreak) },
+    { label: "累計運氣", value: `${payload.luck} / 99` },
+    { label: "EX 出現次數", value: String(payload.encounters), sub: `出現率 ${encounterRate}%` },
+    { label: "總場數", value: String(payload.runs) },
+    {
+      label: "最快 / 最久出現",
+      value: `${payload.minStreak ?? "—"} / ${payload.maxStreak ?? "—"}`,
+    },
+    { label: "挑戰失敗", value: String(payload.defeats) },
+    { label: "至寶發動", value: String(payload.treasureCount), sub: `${treasureRate}%` },
+    { label: "結算加倍", value: String(payload.luckyResultCount), sub: `${luckyRate}%` },
+  ];
+
+  // 2x4 Grid
+  const cols = 4;
+  const boxW = 218;
+  const boxH = 96;
+  const gapX = 20;
+  const gapY = 16;
+  const startX = 54;
+  const startY = 126;
+
+  metrics.forEach((m, i) => {
+    const col = i % cols;
+    const row = Math.floor(i / cols);
+    const x = startX + col * (boxW + gapX);
+    const y = startY + row * (boxH + gapY);
+
+    ctx.fillStyle = "#fafafa";
+    ctx.fillRect(x, y, boxW, boxH);
+    ctx.strokeStyle = "#e4e4e7";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(x, y, boxW, boxH);
+
+    ctx.fillStyle = "#71717a";
+    ctx.font = "13px 'Noto Sans TC', system-ui, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(m.label, x + 16, y + 26);
+
+    ctx.fillStyle = "#09090b";
+    ctx.font = "bold 26px ui-monospace, monospace";
+    ctx.fillText(m.value, x + 16, y + 60);
+
+    if (m.sub) {
+      ctx.fillStyle = "#52525b";
+      ctx.font = "12px ui-monospace, monospace";
+      ctx.fillText(m.sub, x + 16, y + 82);
+    }
+  });
+
+  // Bar Chart of encounter streaks
+  if (hasChart) {
+    const chartX = 54;
+    const chartY = 368;
+    const chartW = width - 108;
+    const chartH = 200;
+
+    ctx.fillStyle = "#09090b";
+    ctx.font = "bold 16px 'Noto Sans TC', system-ui, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText("歷次 EX 出現間隔場數（長條圖）", chartX, chartY);
+
+    const recent = payload.historyStreaks.slice(-24);
+    const maxVal = Math.max(...recent, 1);
+    const plotTop = chartY + 26;
+    const plotH = chartH - 48;
+    const barGap = 8;
+    const barW = Math.min(36, Math.floor((chartW - barGap * (recent.length - 1)) / recent.length));
+
+    // Baseline
+    ctx.strokeStyle = "#d4d4d8";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(chartX, plotTop + plotH);
+    ctx.lineTo(chartX + chartW, plotTop + plotH);
+    ctx.stroke();
+
+    recent.forEach((val, idx) => {
+      const h = Math.max(4, Math.round((val / maxVal) * (plotH - 22)));
+      const bx = chartX + idx * (barW + barGap);
+      const by = plotTop + plotH - h;
+
+      ctx.fillStyle = "#09090b";
+      ctx.fillRect(bx, by, barW, h);
+
+      ctx.fillStyle = "#52525b";
+      ctx.font = "11px ui-monospace, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(String(val), bx + barW / 2, by - 8);
+      ctx.fillText(`#${idx + 1}`, bx + barW / 2, plotTop + plotH + 16);
+    });
+  }
+
+  ctx.fillStyle = "#a1a1aa";
+  ctx.font = "12px ui-monospace, monospace";
+  ctx.textAlign = "right";
+  ctx.fillText("MNST · mnst.yuluowo.com", width - 54, height - 38);
+
+  const link = document.createElement("a");
+  link.download = `mnst-ex-${Date.now()}.png`;
   link.href = canvas.toDataURL("image/png");
   link.click();
 }
