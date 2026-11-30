@@ -1,0 +1,31 @@
+import { TeamBuilderClient } from "@/components/team-builder/team-builder-client";
+import { Skeleton } from "@/components/ui/skeleton";
+import { SITE_URL } from "@/lib/api";
+import type { Metadata } from "next";
+import { Suspense } from "react";
+
+export const metadata: Metadata = {
+  title: "4 人隊伍編成＆偏方分享器",
+  description:
+    "自由挑選 4 隻怪物彈珠角色、填寫果實與攻略備註，免登入即可透過專屬網址或 PNG 圖卡分享通關作業。",
+  alternates: { canonical: `${SITE_URL}/team-builder` },
+};
+
+export default function TeamBuilderPage() {
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+      <div className="mb-8 border-b border-zinc-200 pb-6">
+        <h1 className="text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl">
+          隊伍編成與作業分享
+        </h1>
+        <p className="mt-2 text-sm text-zinc-500">
+          挑選 4 隻角色並記錄果實與打法備註，一鍵複製分享連結或匯出隊伍圖卡分享給隊友。
+        </p>
+      </div>
+
+      <Suspense fallback={<Skeleton className="h-96 w-full" />}>
+        <TeamBuilderClient />
+      </Suspense>
+    </div>
+  );
+}

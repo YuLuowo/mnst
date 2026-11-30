@@ -1,4 +1,5 @@
 import { MonsterAvatar } from "@/components/monsters/monster-avatar";
+import { OwnedToggleButton } from "@/components/monsters/owned-toggle-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -113,6 +114,7 @@ export default async function MonsterDetailPage({ params }: PageProps) {
             </div>
             <h1 className="text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl">{name}</h1>
             <div className="flex flex-wrap gap-2 pt-1">
+              <OwnedToggleButton monsterNumber={monster.number} />
               {monster.abilities.length > 0 ? (
                 <Button asChild size="sm">
                   <Link href={similarAbilitiesHref}>

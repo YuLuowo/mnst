@@ -14,9 +14,18 @@ import {
   buildMonsterQueryString,
   fetchMonsters,
 } from "@/lib/api";
+import { useOwnedMonsters } from "@/lib/local-store";
 import { cn, resolveMonsterImage } from "@/lib/utils";
 import { ABILITIES, ELEMENTS } from "@mnst/core";
-import { ChevronLeft, ChevronRight, RotateCcw, Search, SlidersHorizontal } from "lucide-react";
+import {
+  Bookmark,
+  BookmarkCheck,
+  ChevronLeft,
+  ChevronRight,
+  RotateCcw,
+  Search,
+  SlidersHorizontal,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -38,6 +47,8 @@ export function MonsterSearchClient() {
     const raw = searchParams.get("abilities");
     return raw ? raw.split(",").filter(Boolean) : [];
   });
+  const [ownedOnly, setOwnedOnly] = useState(() => searchParams.get("ownedOnly") === "1");
+  const { owned, ownedSet, toggleOwned } = useOwnedMonsters();
 
   const [hasSearched, setHasSearched] = useState(() => searchParams.get("searched") === "1");
   const [loading, setLoading] = useState(false);
@@ -268,11 +279,31 @@ export function MonsterSearchClient() {
 
             {/* Action bar */}
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-100 pt-4">
-              <p className="text-xs text-zinc-500">
-                {activeFilterCount > 0
-                  ? `已設定 ${activeFilterCount} 項篩選條件，按下「開始搜尋」查詢資料庫。`
-                  : "請設定任意篩選條件，或直接按下「開始搜尋」瀏覽最新怪物。"}
-              </p>
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setOwnedOnly((prev) => !prev)}
+                  aria-pressed={ownedOnly}
+                  className={cn(
+                    "inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer",
+                    ownedOnly
+                      ? "border-zinc-950 bg-zinc-950 text-white"
+                      : "border-zinc-200 bg-white text-zinc-700 hover:border-zinc-400",
+                  )}
+                >
+                  {ownedOnly ? (
+                    <BookmarkCheck className="h-3.5 w-3.5" />
+                  ) : (
+                    <Bookmark className="h-3.5 w-3.5" />
+                  )}
+                  只顯示我擁有的角色（{owned.length}）
+                </button>
+                <p className="text-xs text-zinc-500">
+                  {activeFilterCount > 0
+                    ? `已設定 ${activeFilterCount} 項篩選條件`
+                    : "可自由組合條件後點擊搜尋"}
+                </p>
+              </div>
               <div className="flex items-center gap-2">
                 <Button type="button" variant="outline" onClick={handleReset}>
                   <RotateCcw className="h-3.5 w-3.5" />
@@ -329,117 +360,156 @@ export function MonsterSearchClient() {
       ) : null}
 
       {/* Results */}
-      {hasSearched && !loading && result ? (
-        <div className="space-y-6">
-          <div className="flex items-center justify-between border-b border-zinc-200 pb-3">
-            <p className="text-sm text-zinc-600">
-              共找到 <span className="font-semibold text-zinc-950">{result.pagination.total}</span>{" "}
-              筆符合條件的怪物
-              {result.pagination.totalPages > 1
-                ? `（第 ${result.pagination.page} / ${result.pagination.totalPages} 頁）`
-                : ""}
-            </p>
-          </div>
+      {hasSearched && !loading && result
+        ? (() => {
+            const visibleItems = ownedOnly
+              ? result.data.filter((m) => ownedSet.has(m.number))
+              : result.data;
+            return (
+              <div className="space-y-6">
+                <div className="flex items-center justify-between border-b border-zinc-200 pb-3">
+                  <p className="text-sm text-zinc-600">
+                    共找到{" "}
+                    <span className="font-semibold text-zinc-950">
+                      {ownedOnly ? visibleItems.length : result.pagination.total}
+                    </span>{" "}
+                    筆符合條件的怪物
+                    {ownedOnly ? "（僅顯示本頁已擁有角色）" : ""}
+                    {!ownedOnly && result.pagination.totalPages > 1
+                      ? `（第 ${result.pagination.page} / ${result.pagination.totalPages} 頁）`
+                      : ""}
+                  </p>
+                </div>
 
-          {result.data.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-zinc-200 py-14 text-center text-sm text-zinc-500">
-              找不到符合條件的怪物，建議減少部分陷阱或篩選條件後再試。
-            </div>
-          ) : (
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {result.data.map((monster) => {
-                const img = resolveMonsterImage(monster.cdnImageUrl, monster.sourceImageUrl);
-                return (
-                  <Link key={monster.number} href={`/monsters/${monster.number}`}>
-                    <SpotlightCard className="h-full p-4">
-                      <div className="flex items-start gap-3.5">
-                        <MonsterAvatar
-                          src={img}
-                          alt={monster.name ?? `No.${monster.number}`}
-                          size="md"
-                        />
-                        <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="font-mono text-[11px] text-zinc-400">
-                              #{monster.number}
-                            </span>
-                            {monster.element ? (
-                              <Badge variant="outline" className="text-[10px]">
-                                {monster.element}
-                              </Badge>
-                            ) : null}
-                            {monster.battleType ? (
-                              <Badge variant="secondary" className="text-[10px]">
-                                {monster.battleType}
-                              </Badge>
-                            ) : null}
-                            {monster.star ? (
-                              <span className="text-[11px] text-zinc-500">★{monster.star}</span>
-                            ) : null}
-                          </div>
-
-                          <p className="mt-1 truncate font-semibold text-zinc-950">
-                            {monster.name ?? `No.${monster.number}`}
-                          </p>
-
-                          {monster.evolution ? (
-                            <p className="text-xs text-zinc-500">{monster.evolution}</p>
-                          ) : null}
-
-                          {monster.abilities.length > 0 ? (
-                            <div className="mt-2 flex flex-wrap gap-1">
-                              {monster.abilities.slice(0, 4).map((ab) => (
-                                <span
-                                  key={ab}
-                                  className="rounded border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 text-[10px] text-zinc-700"
+                {visibleItems.length === 0 ? (
+                  <div className="rounded-xl border border-dashed border-zinc-200 py-14 text-center text-sm text-zinc-500">
+                    {ownedOnly
+                      ? "本頁結果中沒有你已登錄於 Box 的角色，可取消勾選「只顯示我擁有的角色」或先至檢核表加入角色。"
+                      : "找不到符合條件的怪物，建議減少部分陷阱或篩選條件後再試。"}
+                  </div>
+                ) : (
+                  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    {visibleItems.map((monster) => {
+                      const img = resolveMonsterImage(monster.cdnImageUrl, monster.sourceImageUrl);
+                      const isOwned = ownedSet.has(monster.number);
+                      return (
+                        <SpotlightCard key={monster.number} className="h-full p-4">
+                          <div className="flex items-start gap-3.5">
+                            <Link href={`/monsters/${monster.number}`}>
+                              <MonsterAvatar
+                                src={img}
+                                alt={monster.name ?? `No.${monster.number}`}
+                                size="md"
+                              />
+                            </Link>
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-start justify-between gap-2">
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  <span className="font-mono text-[11px] text-zinc-400">
+                                    #{monster.number}
+                                  </span>
+                                  {monster.element ? (
+                                    <Badge variant="outline" className="text-[10px]">
+                                      {monster.element}
+                                    </Badge>
+                                  ) : null}
+                                  {monster.battleType ? (
+                                    <Badge variant="secondary" className="text-[10px]">
+                                      {monster.battleType}
+                                    </Badge>
+                                  ) : null}
+                                  {monster.star ? (
+                                    <span className="text-[11px] text-zinc-500">
+                                      ★{monster.star}
+                                    </span>
+                                  ) : null}
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => toggleOwned(monster.number)}
+                                  title={isOwned ? "從 Box 移除" : "加入我的 Box"}
+                                  aria-label={isOwned ? "從 Box 移除" : "加入我的 Box"}
+                                  className={cn(
+                                    "rounded-md p-1 transition-colors cursor-pointer",
+                                    isOwned
+                                      ? "bg-zinc-950 text-white"
+                                      : "text-zinc-400 hover:bg-zinc-100 hover:text-zinc-950",
+                                  )}
                                 >
-                                  {ab}
-                                </span>
-                              ))}
-                              {monster.abilities.length > 4 ? (
-                                <span className="text-[10px] text-zinc-400">
-                                  +{monster.abilities.length - 4}
-                                </span>
+                                  {isOwned ? (
+                                    <BookmarkCheck className="h-3.5 w-3.5" />
+                                  ) : (
+                                    <Bookmark className="h-3.5 w-3.5" />
+                                  )}
+                                </button>
+                              </div>
+
+                              <Link
+                                href={`/monsters/${monster.number}`}
+                                className="mt-1 block truncate font-semibold text-zinc-950 hover:underline"
+                              >
+                                {monster.name ?? `No.${monster.number}`}
+                              </Link>
+
+                              {monster.evolution ? (
+                                <p className="text-xs text-zinc-500">{monster.evolution}</p>
+                              ) : null}
+
+                              {monster.abilities.length > 0 ? (
+                                <div className="mt-2 flex flex-wrap gap-1">
+                                  {monster.abilities.slice(0, 4).map((ab) => (
+                                    <span
+                                      key={ab}
+                                      className="rounded border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 text-[10px] text-zinc-700"
+                                    >
+                                      {ab}
+                                    </span>
+                                  ))}
+                                  {monster.abilities.length > 4 ? (
+                                    <span className="text-[10px] text-zinc-400">
+                                      +{monster.abilities.length - 4}
+                                    </span>
+                                  ) : null}
+                                </div>
                               ) : null}
                             </div>
-                          ) : null}
-                        </div>
-                      </div>
-                    </SpotlightCard>
-                  </Link>
-                );
-              })}
-            </div>
-          )}
+                          </div>
+                        </SpotlightCard>
+                      );
+                    })}
+                  </div>
+                )}
 
-          {/* Pagination */}
-          {result.pagination.totalPages > 1 ? (
-            <div className="flex items-center justify-center gap-2 pt-2">
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={result.pagination.page <= 1}
-                onClick={() => commitSearch(result.pagination.page - 1)}
-              >
-                <ChevronLeft className="h-4 w-4" />
-                上一頁
-              </Button>
-              <span className="px-3 font-mono text-xs text-zinc-600">
-                {result.pagination.page} / {result.pagination.totalPages}
-              </span>
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={result.pagination.page >= result.pagination.totalPages}
-                onClick={() => commitSearch(result.pagination.page + 1)}
-              >
-                下一頁
-                <ChevronRight className="h-4 w-4" />
-              </Button>
-            </div>
-          ) : null}
-        </div>
-      ) : null}
+                {/* Pagination */}
+                {result.pagination.totalPages > 1 ? (
+                  <div className="flex items-center justify-center gap-2 pt-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={result.pagination.page <= 1}
+                      onClick={() => commitSearch(result.pagination.page - 1)}
+                    >
+                      <ChevronLeft className="h-4 w-4" />
+                      上一頁
+                    </Button>
+                    <span className="px-3 font-mono text-xs text-zinc-600">
+                      {result.pagination.page} / {result.pagination.totalPages}
+                    </span>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={result.pagination.page >= result.pagination.totalPages}
+                      onClick={() => commitSearch(result.pagination.page + 1)}
+                    >
+                      下一頁
+                      <ChevronRight className="h-4 w-4" />
+                    </Button>
+                  </div>
+                ) : null}
+              </div>
+            );
+          })()
+        : null}
     </div>
   );
 }

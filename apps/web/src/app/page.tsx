@@ -8,7 +8,15 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { fetchExQuests, fetchMonsterCount, fetchQuestTiers, fetchSchedules } from "@/lib/api";
 import { formatTaiwanClock, formatTaiwanDate, resolveMonsterImage } from "@/lib/utils";
-import { ArrowRight, CalendarClock, Flame, SlidersHorizontal } from "lucide-react";
+import {
+  ArrowRight,
+  Calculator,
+  CalendarClock,
+  CheckSquare,
+  Flame,
+  SlidersHorizontal,
+  Users,
+} from "lucide-react";
 import Link from "next/link";
 
 export const revalidate = 180;
@@ -236,7 +244,37 @@ export default async function HomePage() {
                 <Flame className="h-5 w-5 text-zinc-950" />
                 <h3 className="mt-4 font-semibold text-zinc-950">破界星墓 & EX 關卡</h3>
                 <p className="mt-1.5 text-sm leading-relaxed text-zinc-500">
-                  收錄最新破界星墓組別攻略清單，以及破界星墓、天魔的孤城、禁忌之獄 EX 關卡總覽。
+                  收錄最新破界星墓關卡一覽，以及破界星墓、天魔的孤城、禁忌之獄 EX 關卡總覽。
+                </p>
+              </SpotlightCard>
+            </Link>
+
+            <Link href="/checker">
+              <SpotlightCard className="h-full p-6">
+                <CheckSquare className="h-5 w-5 text-zinc-950" />
+                <h3 className="mt-4 font-semibold text-zinc-950">所持 Box & 制霸檢核表</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-zinc-500">
+                  紀錄破界星墓與 EX 制霸進度、管理個人角色 Box 並支援一鍵匯出進度圖卡 PNG。
+                </p>
+              </SpotlightCard>
+            </Link>
+
+            <Link href="/team-builder">
+              <SpotlightCard className="h-full p-6">
+                <Users className="h-5 w-5 text-zinc-950" />
+                <h3 className="mt-4 font-semibold text-zinc-950">隊伍編成與作業分享</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-zinc-500">
+                  自由挑選 4 人隊伍並記錄果實與攻略備註，透過分享連結或 PNG 圖卡快速交流作業。
+                </p>
+              </SpotlightCard>
+            </Link>
+
+            <Link href="/tools/fruits">
+              <SpotlightCard className="h-full p-6">
+                <Calculator className="h-5 w-5 text-zinc-950" />
+                <h3 className="mt-4 font-semibold text-zinc-950">英雄果實加擊計算機</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-zinc-500">
+                  自動計算同族、擊種、戰型加擊果實的疊加總量，並主動偵測提醒重複無效的配置。
                 </p>
               </SpotlightCard>
             </Link>
