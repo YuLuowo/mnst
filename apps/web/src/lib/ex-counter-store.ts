@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 
 const STORAGE_KEY = "mnst:ex-counter:v1";
 const SETTINGS_KEY = "mnst:ex-counter-settings:v1";
+export const EX_COUNTER_SYNC_EVENT = "mnst:ex-counter-updated";
 
 export interface ExEncounterRecord {
   id: string;
@@ -66,6 +67,9 @@ function writeJson(key: string, value: unknown): void {
   if (typeof window === "undefined") return;
   try {
     window.localStorage.setItem(key, JSON.stringify(value));
+    if (key === STORAGE_KEY) {
+      window.dispatchEvent(new CustomEvent(EX_COUNTER_SYNC_EVENT));
+    }
   } catch {
     // ignore quota errors
   }
@@ -76,8 +80,13 @@ export function useExCounters() {
   const [settings, setSettings] = useState<ExCounterSettings>({ zeroStreakMode: false });
 
   useEffect(() => {
-    setCounters(readJson<ExCounterMap>(STORAGE_KEY, {}));
-    setSettings(readJson<ExCounterSettings>(SETTINGS_KEY, { zeroStreakMode: false }));
+    const reload = () => {
+      setCounters(readJson<ExCounterMap>(STORAGE_KEY, {}));
+      setSettings(readJson<ExCounterSettings>(SETTINGS_KEY, { zeroStreakMode: false }));
+    };
+    reload();
+    window.addEventListener(EX_COUNTER_SYNC_EVENT, reload);
+    return () => window.removeEventListener(EX_COUNTER_SYNC_EVENT, reload);
   }, []);
 
   const updateCounter = useCallback(

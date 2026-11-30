@@ -1,5 +1,8 @@
 import { Module } from "@nestjs/common";
 import { DatabaseModule } from "./database/database.module.js";
+import { AuthController } from "./modules/auth/auth.controller.js";
+import { AuthGuard } from "./modules/auth/auth.guard.js";
+import { AuthService } from "./modules/auth/auth.service.js";
 import { ExQuestsController } from "./modules/ex-quests/ex-quests.controller.js";
 import { ExQuestsService } from "./modules/ex-quests/ex-quests.service.js";
 import { MonstersController } from "./modules/monsters/monsters.controller.js";
@@ -9,16 +12,28 @@ import { QuestTiersService } from "./modules/quest-tiers/quest-tiers.service.js"
 import { SchedulesController } from "./modules/schedules/schedules.controller.js";
 import { SchedulesService } from "./modules/schedules/schedules.service.js";
 import { SystemController } from "./modules/system/system.controller.js";
+import { UserDataController } from "./modules/user-data/user-data.controller.js";
+import { UserDataService } from "./modules/user-data/user-data.service.js";
 
 @Module({
   imports: [DatabaseModule],
   controllers: [
+    AuthController,
+    UserDataController,
     MonstersController,
     SchedulesController,
     ExQuestsController,
     QuestTiersController,
     SystemController,
   ],
-  providers: [MonstersService, SchedulesService, ExQuestsService, QuestTiersService],
+  providers: [
+    AuthService,
+    AuthGuard,
+    UserDataService,
+    MonstersService,
+    SchedulesService,
+    ExQuestsService,
+    QuestTiersService,
+  ],
 })
 export class AppModule {}

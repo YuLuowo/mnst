@@ -11,6 +11,7 @@ export * from "./ex-quests";
 export * from "./quest-tiers";
 export * from "./scrape-runs";
 export * from "./users";
+export * from "./user-data";
 
 export const monstersRelations = relations(monsters, ({ many }) => ({
   schedules: many(questSchedules),
