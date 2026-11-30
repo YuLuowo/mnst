@@ -37,21 +37,20 @@ export default async function HomePage() {
         <div className="relative mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
           <BlurFade delay={0.05}>
             <Badge variant="outline" className="mb-4 bg-white px-2.5 py-1 text-xs text-zinc-600">
-              繁體中文 · 台灣時間 UTC+8 · Cloudflare R2 極速圖床
+              怪物彈珠繁體中文工具站
             </Badge>
           </BlurFade>
 
           <BlurFade delay={0.1}>
             <h1 className="max-w-3xl text-3xl font-bold tracking-tight text-zinc-950 sm:text-5xl">
-              怪物彈珠極速圖鑑與
-              <span className="block text-zinc-500">多陷阱對應查詢平台</span>
+              怪物彈珠資料與工具平台
             </h1>
           </BlurFade>
 
           <BlurFade delay={0.15}>
             <p className="mt-4 max-w-2xl text-sm leading-relaxed text-zinc-600 sm:text-base">
-              整合 4,300+ 隻怪物繁中圖鑑、多陷阱交集篩選、台灣時間即時絕級降臨排程、破界星墓與 EX
-              關卡總覽，為高難度攻略與尋找替代角而生。
+              整合繁體中文圖鑑篩選、台灣時間即時降臨排程、破界星墓與 EX
+              關卡資訊，快速查詢攻略所需的一切資料。
             </p>
           </BlurFade>
 
@@ -95,10 +94,7 @@ export default async function HomePage() {
       <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
         <div className="flex items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-medium tracking-wider text-zinc-400 uppercase">
-              LIVE SCHEDULE · UTC+8
-            </p>
-            <h2 className="mt-1 text-xl font-bold tracking-tight text-zinc-950 sm:text-2xl">
+            <h2 className="text-xl font-bold tracking-tight text-zinc-950 sm:text-2xl">
               絕級降臨即時排程
             </h2>
           </div>

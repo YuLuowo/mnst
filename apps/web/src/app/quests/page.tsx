@@ -24,10 +24,7 @@ export default async function QuestsPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       <div className="mb-8 border-b border-zinc-200 pb-6">
-        <p className="text-xs font-medium tracking-wider text-zinc-400 uppercase">
-          HIGH DIFFICULTY QUESTS
-        </p>
-        <h1 className="mt-1 text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl">
+        <h1 className="text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl">
           破界星墓 & EX 關卡總覽
         </h1>
         <p className="mt-2 text-sm text-zinc-500">
@@ -37,7 +34,7 @@ export default async function QuestsPage() {
 
       <Tabs defaultValue="star-tomb">
         <TabsList>
-          <TabsTrigger value="star-tomb">破界星墓攻略清單</TabsTrigger>
+          <TabsTrigger value="star-tomb">破界星墓關卡一覽</TabsTrigger>
           <TabsTrigger value="ex">EX 關卡一覽</TabsTrigger>
         </TabsList>
 

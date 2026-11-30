@@ -17,16 +17,14 @@ export function SiteHeader() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-zinc-200 bg-white/90 backdrop-blur-md">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
+      {/* Raycast-style floating glassmorphism navbar */}
+      <div className="pointer-events-none sticky top-3 z-40 px-4 sm:top-4 sm:px-6">
+        <header className="pointer-events-auto mx-auto flex h-13 max-w-4xl items-center justify-between rounded-2xl border border-zinc-200/80 bg-white/70 px-3.5 shadow-[0_8px_30px_rgba(0,0,0,0.06)] ring-1 ring-black/[0.03] backdrop-blur-xl backdrop-saturate-150 sm:px-5">
           <Link href="/" className="flex items-center gap-2.5 font-semibold tracking-tight">
-            <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-zinc-950 font-mono text-xs font-bold text-white">
+            <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-zinc-950 font-mono text-xs font-bold text-white shadow-xs">
               M
             </span>
             <span className="text-base text-zinc-950">mnst</span>
-            <span className="hidden rounded border border-zinc-200 px-1.5 py-0.5 text-[10px] font-normal text-zinc-500 sm:inline-block">
-              怪物彈珠圖鑑
-            </span>
           </Link>
 
           <nav aria-label="主導覽列" className="hidden items-center gap-1 sm:flex">
@@ -37,10 +35,10 @@ export function SiteHeader() {
                   key={href}
                   href={href}
                   className={cn(
-                    "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors",
+                    "inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-sm font-medium transition-all",
                     active
-                      ? "bg-zinc-950 text-white"
-                      : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950",
+                      ? "bg-zinc-950 text-white shadow-xs"
+                      : "text-zinc-600 hover:bg-zinc-900/5 hover:text-zinc-950",
                   )}
                 >
                   <Icon className="h-4 w-4" />
@@ -52,17 +50,17 @@ export function SiteHeader() {
 
           <Link
             href="/monsters"
-            className="inline-flex items-center rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-400 hover:text-zinc-950 sm:hidden"
+            className="inline-flex items-center rounded-xl border border-zinc-200/80 bg-white/80 px-3 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-400 hover:text-zinc-950 sm:hidden"
           >
-            篩選圖鑑
+            圖鑑篩選
           </Link>
-        </div>
-      </header>
+        </header>
+      </div>
 
       {/* Mobile Bottom Navigation */}
       <nav
         aria-label="行動版底部導覽"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-zinc-200 bg-white/95 backdrop-blur-md sm:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-zinc-200/80 bg-white/85 backdrop-blur-xl sm:hidden"
       >
         <div className="grid grid-cols-4">
           {NAV_ITEMS.map(({ href, label, icon: Icon }) => {

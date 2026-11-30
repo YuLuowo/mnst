@@ -295,10 +295,9 @@ export function MonsterSearchClient() {
           className="rounded-xl border border-dashed border-zinc-300 bg-zinc-50/50 px-6 py-16 text-center"
         >
           <SlidersHorizontal className="mx-auto h-7 w-7 text-zinc-400" />
-          <h2 className="mt-3 text-base font-semibold text-zinc-900">設定條件並按下「開始搜尋」</h2>
+          <h2 className="mt-3 text-base font-semibold text-zinc-900">開始探索怪物圖鑑</h2>
           <p className="mx-auto mt-1.5 max-w-md text-sm text-zinc-500">
-            為了減少不必要的流量與讀取延遲，頁面載入時不會預先讀取全部 4,300+
-            筆圖鑑資料。請於上方勾選條件後點擊搜尋。
+            請於上方輸入名稱、編號，或勾選屬性、擊種與對應陷阱，點擊「開始搜尋」即可查看結果。
           </p>
         </div>
       ) : null}

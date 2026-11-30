@@ -15,10 +15,7 @@ export default function MonstersPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       <div className="mb-8 border-b border-zinc-200 pb-6">
-        <p className="text-xs font-medium tracking-wider text-zinc-400 uppercase">
-          MONSTER CATALOG · MULTI-ABILITY FILTER
-        </p>
-        <h1 className="mt-1 text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl">
+        <h1 className="text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl">
           怪物圖鑑與多陷阱篩選
         </h1>
         <p className="mt-2 text-sm text-zinc-500">
