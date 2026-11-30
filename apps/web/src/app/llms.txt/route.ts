@@ -1,0 +1,49 @@
+import { API_BASE_URL, SITE_URL, fetchMonsterCount } from "@/lib/api";
+import { ABILITIES, ELEMENTS } from "@mnst/core";
+import { NextResponse } from "next/server";
+
+export const revalidate = 3600;
+
+export async function GET() {
+  const totalMonsters = await fetchMonsterCount();
+
+  const content = [
+    "# mnst — 怪物彈珠繁體中文資料平台 (Monster Strike Database)",
+    "",
+    `> 網站網址：${SITE_URL}`,
+    `> 公開 REST API：${API_BASE_URL}`,
+    "> 語系與時區：繁體中文 (zh-Hant-TW)，所有降臨排程皆為台灣時間 (UTC+8)",
+    "",
+    "## 核心收錄內容",
+    `- 怪物圖鑑：共收錄 ${totalMonsters} 隻怪物（支援屬性、星等、擊種、進化型態與多陷阱交集反查）`,
+    "- 絕級降臨排程：每日自動同步 GameWith 最新超絕 / 爆絕 / 轟絕 / 黎絕降臨時間",
+    "- 高難度攻略總覽：破界星墓（組別A / 組別B / 新階層）與 EX 關卡（破界星墓、天魔的孤城、禁忌之獄、超絕/爆絕）",
+    "- 圖片 CDN：所有怪物頭像皆轉為 WebP 託管於 https://cdn.yuluowo.com/mnst/monsters/{number}.webp",
+    "",
+    "## 主要頁面路由",
+    `- 首頁儀表板：${SITE_URL}/`,
+    `- 圖鑑與多陷阱篩選：${SITE_URL}/monsters`,
+    `- 怪物詳情頁：${SITE_URL}/monsters/{number}（例如 ${SITE_URL}/monsters/9592）`,
+    `- 絕級降臨排程（台灣時間）：${SITE_URL}/schedules`,
+    `- 破界星墓與 EX 關卡總覽：${SITE_URL}/quests`,
+    "",
+    "## 支援篩選維度",
+    `- 屬性：${ELEMENTS.join("、")}`,
+    `- 對應陷阱：${ABILITIES.join("、")}`,
+    "",
+    "## REST API 端點",
+    `- GET ${API_BASE_URL}/monsters?q=&element=&star=&battleType=&abilities=&page=1&limit=24`,
+    `- GET ${API_BASE_URL}/monsters/{number}`,
+    `- GET ${API_BASE_URL}/schedules?status=upcoming`,
+    `- GET ${API_BASE_URL}/ex-quests`,
+    `- GET ${API_BASE_URL}/quest-tiers`,
+    "- Swagger 文件：https://api.mnst.yuluowo.com/docs",
+  ].join("\n");
+
+  return new NextResponse(content, {
+    headers: {
+      "Content-Type": "text/plain; charset=utf-8",
+      "Cache-Control": "public, max-age=3600, s-maxage=3600",
+    },
+  });
+}

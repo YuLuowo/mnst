@@ -1,0 +1,200 @@
+export const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "") || "https://api.mnst.yuluowo.com/api/v1";
+
+export const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") || "https://mnst.yuluowo.com";
+
+export interface MonsterItem {
+  number: number;
+  name: string | null;
+  cdnImageUrl: string | null;
+  sourceImageUrl: string | null;
+  sourceUrl: string | null;
+  element: string | null;
+  battleType: string | null;
+  evolution: string | null;
+  obtainMethod: string | null;
+  star: number | null;
+  category: string | null;
+  info: string[];
+  passives: string[];
+  abilities: string[];
+  strikeShot: string | null;
+  lastSyncedAt: string;
+  updatedAt: string;
+}
+
+export interface ScheduleItem {
+  id: number;
+  monsterNumber: number;
+  questKey: string;
+  startAt: string;
+  endAt: string;
+  difficulty: string;
+  questName: string | null;
+  questUrl: string | null;
+  sourceImageUrl: string | null;
+  cdnImageUrl: string | null;
+  monster: {
+    number: number;
+    name: string | null;
+    element: string | null;
+    cdnImageUrl: string | null;
+    sourceImageUrl: string | null;
+  } | null;
+}
+
+export interface MonsterDetail extends MonsterItem {
+  upcomingSchedules: Omit<ScheduleItem, "monster">[];
+  exQuests: Array<{
+    id: number;
+    monsterNumber: number;
+    category: string;
+    sortOrder: number;
+  }>;
+}
+
+export interface PaginatedMonsters {
+  data: MonsterItem[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+}
+
+export interface ExQuestEntry {
+  id: number;
+  monsterNumber: number;
+  category: string;
+  sortOrder: number;
+  monster: {
+    number: number;
+    name: string | null;
+    element: string | null;
+    cdnImageUrl: string | null;
+    sourceImageUrl: string | null;
+  };
+}
+
+export interface QuestTierEntry {
+  id: number;
+  monsterNumber: number;
+  tier: string;
+  slotOrder: number;
+  monster: {
+    number: number;
+    name: string | null;
+    element: string | null;
+    cdnImageUrl: string | null;
+    sourceImageUrl: string | null;
+  };
+}
+
+export interface ScrapeRunItem {
+  id: string;
+  pipeline: string;
+  status: string;
+  fetchedCount: number;
+  upsertedCount: number;
+  skippedCount: number;
+  durationMs: number;
+  startedAt: string;
+  finishedAt: string | null;
+}
+
+async function apiFetch<T>(path: string, revalidate = 300): Promise<T> {
+  const res = await fetch(`${API_BASE_URL}${path}`, {
+    next: { revalidate },
+  });
+  if (!res.ok) {
+    throw new Error(`API ${res.status}: ${path}`);
+  }
+  return res.json() as Promise<T>;
+}
+
+export interface MonsterSearchParams {
+  q?: string;
+  element?: string;
+  star?: string;
+  battleType?: string;
+  evolution?: string;
+  abilities?: string[];
+  page?: number;
+  limit?: number;
+}
+
+export function buildMonsterQueryString(params: MonsterSearchParams): string {
+  const sp = new URLSearchParams();
+  if (params.q?.trim()) sp.set("q", params.q.trim());
+  if (params.element) sp.set("element", params.element);
+  if (params.star) sp.set("star", params.star);
+  if (params.battleType) sp.set("battleType", params.battleType);
+  if (params.evolution) sp.set("evolution", params.evolution);
+  if (params.abilities && params.abilities.length > 0) {
+    sp.set("abilities", params.abilities.join(","));
+  }
+  if (params.page && params.page > 1) sp.set("page", String(params.page));
+  if (params.limit) sp.set("limit", String(params.limit));
+  return sp.toString();
+}
+
+export async function fetchMonsters(params: MonsterSearchParams): Promise<PaginatedMonsters> {
+  const qs = buildMonsterQueryString(params);
+  const res = await fetch(`${API_BASE_URL}/monsters${qs ? `?${qs}` : ""}`, {
+    cache: "no-store",
+  });
+  if (!res.ok) {
+    throw new Error(`查詢怪物失敗 (${res.status})`);
+  }
+  return res.json() as Promise<PaginatedMonsters>;
+}
+
+export async function fetchMonsterByNumber(number: number): Promise<MonsterDetail | null> {
+  const res = await fetch(`${API_BASE_URL}/monsters/${number}`, {
+    next: { revalidate: 3600 },
+  });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`讀取怪物 #${number} 失敗 (${res.status})`);
+  return res.json() as Promise<MonsterDetail>;
+}
+
+export async function fetchSchedules(
+  status: "active" | "upcoming" | "today" | "all" = "upcoming",
+  limit = 60,
+): Promise<ScheduleItem[]> {
+  const data = await apiFetch<{ data: ScheduleItem[] }>(
+    `/schedules?status=${status}&limit=${limit}`,
+    180,
+  );
+  return data.data;
+}
+
+export async function fetchExQuests(): Promise<Record<string, ExQuestEntry[]>> {
+  const data = await apiFetch<{ data: Record<string, ExQuestEntry[]> }>("/ex-quests", 1800);
+  return data.data;
+}
+
+export async function fetchQuestTiers(): Promise<Record<string, QuestTierEntry[]>> {
+  const data = await apiFetch<{ data: Record<string, QuestTierEntry[]> }>("/quest-tiers", 1800);
+  return data.data;
+}
+
+export async function fetchScrapeRuns(): Promise<ScrapeRunItem[]> {
+  try {
+    const data = await apiFetch<{ data: ScrapeRunItem[] }>("/system/scrape-runs", 300);
+    return data.data;
+  } catch {
+    return [];
+  }
+}
+
+export async function fetchMonsterCount(): Promise<number> {
+  try {
+    const data = await apiFetch<PaginatedMonsters>("/monsters?limit=1", 1800);
+    return data.pagination.total;
+  } catch {
+    return 4367;
+  }
+}
