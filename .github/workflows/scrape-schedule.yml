@@ -1,0 +1,52 @@
+name: Scrape Schedule (Daily)
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run without writing to database"
+        type: boolean
+        default: false
+  schedule:
+    # 台灣時間 00:15 與 12:15 (UTC 16:15 與 04:15)
+    - cron: "15 4,16 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  scrape-schedule:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DIRECT_URL: ${{ secrets.DIRECT_URL }}
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.3.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build shared packages
+        run: pnpm turbo build --filter=@mnst/scraper^...
+
+      - name: Run schedule scraper
+        run: |
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            pnpm --filter @mnst/scraper run scrape -- schedule --dry-run
+          else
+            pnpm --filter @mnst/scraper run scrape -- schedule
+          fi

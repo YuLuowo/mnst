@@ -1,0 +1,27 @@
+{
+  "name": "mnst",
+  "private": true,
+  "packageManager": "pnpm@11.3.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "format": "biome format --write .",
+    "check-types": "turbo run check-types",
+    "test": "turbo run test",
+    "db:generate": "pnpm --filter @mnst/db run db:generate",
+    "db:migrate": "pnpm --filter @mnst/db run db:migrate",
+    "db:push": "pnpm --filter @mnst/db run db:push",
+    "db:studio": "pnpm --filter @mnst/db run db:studio",
+    "scrape": "pnpm --filter @mnst/scraper run scrape"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^1.9.4",
+    "turbo": "^2.5.0",
+    "typescript": "^5.8.3"
+  }
+}

@@ -1,0 +1,51 @@
+import { relations } from "drizzle-orm";
+import { exQuests } from "./ex-quests";
+import { monsters } from "./monsters";
+import { questTierItems } from "./quest-tiers";
+import { questSchedules } from "./schedules";
+import { accounts, users } from "./users";
+
+export * from "./monsters";
+export * from "./schedules";
+export * from "./ex-quests";
+export * from "./quest-tiers";
+export * from "./scrape-runs";
+export * from "./users";
+
+export const monstersRelations = relations(monsters, ({ many }) => ({
+  schedules: many(questSchedules),
+  exQuests: many(exQuests),
+  questTierItems: many(questTierItems),
+}));
+
+export const questSchedulesRelations = relations(questSchedules, ({ one }) => ({
+  monster: one(monsters, {
+    fields: [questSchedules.monsterNumber],
+    references: [monsters.number],
+  }),
+}));
+
+export const exQuestsRelations = relations(exQuests, ({ one }) => ({
+  monster: one(monsters, {
+    fields: [exQuests.monsterNumber],
+    references: [monsters.number],
+  }),
+}));
+
+export const questTierItemsRelations = relations(questTierItems, ({ one }) => ({
+  monster: one(monsters, {
+    fields: [questTierItems.monsterNumber],
+    references: [monsters.number],
+  }),
+}));
+
+export const usersRelations = relations(users, ({ many }) => ({
+  accounts: many(accounts),
+}));
+
+export const accountsRelations = relations(accounts, ({ one }) => ({
+  user: one(users, {
+    fields: [accounts.userId],
+    references: [users.id],
+  }),
+}));

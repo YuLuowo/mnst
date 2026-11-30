@@ -1,0 +1,163 @@
+import { describe, expect, it } from "vitest";
+import { toTraditional } from "../core/converter.js";
+import { parseMonsters } from "../sources/biligame/monster.parser.js";
+import { parseExQuests } from "../sources/gamewith/ex-quest.parser.js";
+import { parseQuestTierItems } from "../sources/gamewith/quest-tier.parser.js";
+import { parseGameWithSchedule, parseSchedulePeriod } from "../sources/gamewith/schedule.parser.js";
+
+describe("converter", () => {
+  it("converts simplified Chinese and applies Monster Strike terminology", () => {
+    expect(toTraditional("反重力护罩 / 反转移壁")).toBe("反重力護罩 / 反移轉壁");
+  });
+});
+
+describe("parseMonsters", () => {
+  it("parses tr rows with data-param attributes, full image url, and abilities", () => {
+    const html = `
+      <table>
+        <tr data-param1="火" data-param2="兽神化" data-param3="扭蛋" data-param4="6" data-param5="神">
+          <td>
+            <img src="https://patchwiki.biligame.com/images/gwdz/thumb/a/ab/1234.jpg/70px-1234.jpg" />
+            <a href="/gwdz/NO.1234">炎之勇者</a>
+          </td>
+        </tr>
+        <tr>
+          <th class="juse-xx">反射/平衡型</th>
+          <th class="juse-bd">反重力护罩+反转移壁/扫雷者M</th>
+          <th class="juse-ss">自身的力量与速度提升</th>
+        </tr>
+      </table>
+    `;
+
+    const result = parseMonsters(html);
+    expect(result).toHaveLength(1);
+    const monster = result[0]!;
+    expect(monster.number).toBe(1234);
+    expect(monster.name).toBe("炎之勇者");
+    expect(monster.element).toBe("火");
+    expect(monster.star).toBe(6);
+    expect(monster.battleType).toBe("反射");
+    expect(monster.sourceImageUrl).toBe("https://patchwiki.biligame.com/images/gwdz/a/ab/1234.jpg");
+    expect(monster.abilities).toEqual(["反重力護罩", "反移轉壁", "掃雷者"]);
+  });
+});
+
+describe("parseSchedulePeriod & parseGameWithSchedule", () => {
+  it("handles year rollover from December to January in JST", () => {
+    const ref = new Date("2026-12-30T10:00:00Z");
+    const period = parseSchedulePeriod("1/2(土)19:00〜1/2(土)21:00", ref);
+    expect(period.startAt).toBe("2027-01-02T19:00:00+09:00");
+    expect(period.endAt).toBe("2027-01-02T21:00:00+09:00");
+  });
+
+  it("extracts schedule entries with questName, questUrl, and difficulty", () => {
+    const html = `
+      <h3>絶級クエストの降臨スケジュール</h3>
+      <div class="monst-tekisei-table">
+        <table>
+          <tr><th>5/10(日)19:00〜5/10(日)21:00</th></tr>
+          <tr>
+            <td>
+              <img data-original="https://img.gamewith.jp/article_tools/monst/gacha/7777.jpg" />
+              <a href="/article/show/111">黎絶クエスト</a>
+              <a href="/article/show/111">黎絶攻略</a>
+            </td>
+          </tr>
+        </table>
+      </div>
+    `;
+
+    const entries = parseGameWithSchedule(
+      html,
+      "https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/",
+      new Date("2026-05-09T00:00:00Z"),
+    );
+    expect(entries).toHaveLength(1);
+    expect(entries[0]).toMatchObject({
+      monsterNumber: 7777,
+      difficulty: "黎絶",
+      questName: "黎絶クエスト",
+      startAt: "2026-05-10T19:00:00+09:00",
+      endAt: "2026-05-10T21:00:00+09:00",
+    });
+  });
+});
+
+describe("parseExQuests", () => {
+  it("extracts EX quests with sortOrder", () => {
+    const html = `
+      <h3>天魔の孤城のEXクエスト</h3>
+      <table>
+        <tr><td><img data-original="https://img.gamewith.jp/5001.jpg" /></td></tr>
+        <tr><td><img data-original="https://img.gamewith.jp/5002.jpg" /></td></tr>
+      </table>
+    `;
+    const entries = parseExQuests(html, "https://gamewith.jp/");
+    expect(entries).toEqual([
+      { monsterNumber: 5001, category: "天魔的孤城", sortOrder: 0 },
+      { monsterNumber: 5002, category: "天魔的孤城", sortOrder: 1 },
+    ]);
+  });
+});
+
+describe("parseQuestTierItems", () => {
+  it("extracts group-based tier items (グループA / グループB / 新階層)", () => {
+    const html = `
+      <h3>各クエストの攻略一覧</h3>
+      <div class="monst-tekisei-table2">
+        <table>
+          <tr><th>グループA</th></tr>
+          <tr>
+            <td>
+              <img src="https://img.gamewith.jp/3382.jpg" />
+              <img src="https://img.gamewith.jp/7475.jpg" />
+            </td>
+          </tr>
+          <tr><th>新階層</th></tr>
+          <tr>
+            <td>
+              <img src="https://img.gamewith.jp/4617.jpg" />
+            </td>
+          </tr>
+        </table>
+      </div>
+    `;
+
+    const items = parseQuestTierItems(html, "https://gamewith.jp/");
+    expect(items).toEqual([
+      { monsterNumber: 3382, tier: "組別A", slotOrder: 1 },
+      { monsterNumber: 7475, tier: "組別A", slotOrder: 2 },
+      { monsterNumber: 4617, tier: "新階層", slotOrder: 1 },
+    ]);
+  });
+
+  it("also supports legacy 1-5 and 6-10 tier headers without fake padding", () => {
+    const html = `
+      <h3>各クエストの攻略一覧</h3>
+      <div class="monst-tekisei-table2">
+        <table>
+          <tr><th>1〜5階層</th></tr>
+          <tr>
+            <td>
+              <img src="https://img.gamewith.jp/1001.jpg" />
+              <img src="https://img.gamewith.jp/1002.jpg" />
+            </td>
+          </tr>
+          <tr><th>6〜10階層</th></tr>
+          <tr>
+            <td>
+              <img src="https://img.gamewith.jp/2001.jpg" />
+            </td>
+          </tr>
+        </table>
+      </div>
+    `;
+
+    const items = parseQuestTierItems(html, "https://gamewith.jp/");
+    expect(items).toEqual([
+      { monsterNumber: 1001, tier: "1-5", slotOrder: 1 },
+      { monsterNumber: 1002, tier: "1-5", slotOrder: 2 },
+      { monsterNumber: 2001, tier: "6-10", slotOrder: 1 },
+    ]);
+  });
+});
