@@ -19,15 +19,15 @@ export function SiteHeader() {
     <>
       {/* Raycast-style floating glassmorphism navbar */}
       <div className="pointer-events-none sticky top-3 z-40 px-4 sm:top-4 sm:px-6">
-        <header className="pointer-events-auto mx-auto flex h-13 max-w-4xl items-center justify-between rounded-2xl border border-zinc-200/80 bg-white/70 px-3.5 shadow-[0_8px_30px_rgba(0,0,0,0.06)] ring-1 ring-black/[0.03] backdrop-blur-xl backdrop-saturate-150 sm:px-5">
-          <Link href="/" className="flex items-center gap-2.5 font-semibold tracking-tight">
-            <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-zinc-950 font-mono text-xs font-bold text-white shadow-xs">
+        <header className="pointer-events-auto mx-auto flex h-16 max-w-6xl items-center justify-between rounded-2xl border border-zinc-200/80 bg-white/75 px-4 shadow-[0_8px_30px_rgba(0,0,0,0.06)] ring-1 ring-black/[0.03] backdrop-blur-xl backdrop-saturate-150 sm:px-6">
+          <Link href="/" className="flex items-center gap-3 font-bold tracking-wider">
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-zinc-950 font-mono text-sm font-bold text-white shadow-xs">
               M
             </span>
-            <span className="text-base text-zinc-950">mnst</span>
+            <span className="text-lg text-zinc-950">MNST</span>
           </Link>
 
-          <nav aria-label="主導覽列" className="hidden items-center gap-1 sm:flex">
+          <nav aria-label="主導覽列" className="hidden items-center gap-1.5 sm:flex">
             {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
               const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
               return (
@@ -35,7 +35,7 @@ export function SiteHeader() {
                   key={href}
                   href={href}
                   className={cn(
-                    "inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-sm font-medium transition-all",
+                    "inline-flex items-center gap-2 rounded-xl px-4 py-2 text-[15px] font-medium transition-all",
                     active
                       ? "bg-zinc-950 text-white shadow-xs"
                       : "text-zinc-600 hover:bg-zinc-900/5 hover:text-zinc-950",
@@ -50,7 +50,7 @@ export function SiteHeader() {
 
           <Link
             href="/monsters"
-            className="inline-flex items-center rounded-xl border border-zinc-200/80 bg-white/80 px-3 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-400 hover:text-zinc-950 sm:hidden"
+            className="inline-flex items-center rounded-xl border border-zinc-200/80 bg-white/80 px-3.5 py-2 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-400 hover:text-zinc-950 sm:hidden"
           >
             圖鑑篩選
           </Link>
