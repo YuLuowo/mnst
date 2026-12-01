@@ -1,4 +1,4 @@
-import { type QuestScheduleInput, formatJstIso, inferYearForMonth } from "@mnst/core";
+import { type QuestScheduleInput, formatTwIso, inferYearForMonth } from "@mnst/core";
 import { load } from "cheerio";
 
 const SCHEDULE_HEADING = "絶級クエストの降臨スケジュール";
@@ -46,8 +46,8 @@ export function parseSchedulePeriod(
   const ey = inferYearForMonth(em, referenceMonth, referenceYear);
 
   return {
-    startAt: formatJstIso(sy, sm, sd, sh, smin),
-    endAt: formatJstIso(ey, em, ed, eh, emin),
+    startAt: formatTwIso(sy, sm, sd, sh, smin),
+    endAt: formatTwIso(ey, em, ed, eh, emin),
   };
 }
 

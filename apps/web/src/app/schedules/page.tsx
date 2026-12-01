@@ -2,7 +2,7 @@ import { SchedulesView } from "@/components/schedules/schedules-view";
 import { SITE_URL, fetchSchedules } from "@/lib/api";
 import type { Metadata } from "next";
 
-export const revalidate = 180;
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "絕級降臨排程（台灣時間 UTC+8）",

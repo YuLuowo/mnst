@@ -72,3 +72,18 @@ export function formatJstIso(
   const pad = (v: number) => String(v).padStart(2, "0");
   return `${year}-${pad(month)}-${pad(day)}T${pad(hour)}:${pad(minute)}:00+09:00`;
 }
+
+/**
+ * 台版降臨時間與日版牆上鐘點相同（例如 19:00〜21:00 對應台灣時間 19:00〜21:00 UTC+8），
+ * 相當於在原本 JST 轉換結果上 +1 小時。
+ */
+export function formatTwIso(
+  year: number,
+  month: number,
+  day: number,
+  hour: number,
+  minute: number,
+): string {
+  const pad = (v: number) => String(v).padStart(2, "0");
+  return `${year}-${pad(month)}-${pad(day)}T${pad(hour)}:${pad(minute)}:00+08:00`;
+}

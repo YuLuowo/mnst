@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 
-export const revalidate = 180;
+export const revalidate = 60;
 
 export default async function HomePage() {
   const [monsterCount, schedules, exQuests, questTiers] = await Promise.all([

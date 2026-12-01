@@ -43,11 +43,11 @@ describe("parseMonsters", () => {
 });
 
 describe("parseSchedulePeriod & parseGameWithSchedule", () => {
-  it("handles year rollover from December to January in JST", () => {
+  it("handles year rollover from December to January in Taiwan time (+08:00)", () => {
     const ref = new Date("2026-12-30T10:00:00Z");
     const period = parseSchedulePeriod("1/2(土)19:00〜1/2(土)21:00", ref);
-    expect(period.startAt).toBe("2027-01-02T19:00:00+09:00");
-    expect(period.endAt).toBe("2027-01-02T21:00:00+09:00");
+    expect(period.startAt).toBe("2027-01-02T19:00:00+08:00");
+    expect(period.endAt).toBe("2027-01-02T21:00:00+08:00");
   });
 
   it("extracts schedule entries with questName, questUrl, and difficulty", () => {
@@ -77,8 +77,8 @@ describe("parseSchedulePeriod & parseGameWithSchedule", () => {
       monsterNumber: 7777,
       difficulty: "黎絶",
       questName: "黎絶クエスト",
-      startAt: "2026-05-10T19:00:00+09:00",
-      endAt: "2026-05-10T21:00:00+09:00",
+      startAt: "2026-05-10T19:00:00+08:00",
+      endAt: "2026-05-10T21:00:00+08:00",
     });
   });
 });
@@ -117,6 +117,8 @@ describe("parseQuestTierItems", () => {
           <tr>
             <td>
               <img src="https://img.gamewith.jp/4617.jpg" />
+              <img src="https://img.gamewith.jp/article_tools/monst/gacha/merankorin_j.jpg" />
+              <img src="https://img.gamewith.jp/article_tools/monst/gacha/dovaooz_j.jpg" />
             </td>
           </tr>
         </table>
@@ -128,6 +130,8 @@ describe("parseQuestTierItems", () => {
       { monsterNumber: 3382, tier: "組別A", slotOrder: 1 },
       { monsterNumber: 7475, tier: "組別A", slotOrder: 2 },
       { monsterNumber: 4617, tier: "新階層", slotOrder: 1 },
+      { monsterNumber: 9101, tier: "新階層", slotOrder: 2 },
+      { monsterNumber: 9592, tier: "新階層", slotOrder: 3 },
     ]);
   });
 

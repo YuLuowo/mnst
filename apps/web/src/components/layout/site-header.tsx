@@ -1,6 +1,6 @@
 "use client";
 
-import { useAuth } from "@/components/auth/auth-provider";
+import { UserMenu } from "@/components/auth/user-menu";
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -15,11 +15,8 @@ import {
   Calculator,
   CalendarClock,
   CheckSquare,
-  Cloud,
   Flame,
   Home,
-  LogIn,
-  LogOut,
   Menu,
   Sparkles,
   Users,
@@ -88,7 +85,6 @@ const MOBILE_BOTTOM_ITEMS = [
 export function SiteHeader() {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { user, loading, syncing, loginWithDiscord, logout } = useAuth();
 
   const isDataActive = DATA_LINKS.some((item) => pathname.startsWith(item.href));
   const isToolActive = TOOL_LINKS.some((item) => pathname.startsWith(item.href));
@@ -221,50 +217,7 @@ export function SiteHeader() {
 
           {/* Desktop Auth Control + Mobile Drawer Trigger */}
           <div className="flex items-center gap-2">
-            {!loading ? (
-              user ? (
-                <div className="flex items-center gap-2">
-                  <div className="hidden items-center gap-2 rounded-xl border border-zinc-200 bg-zinc-50/80 px-2.5 py-1 sm:flex">
-                    {user.image ? (
-                      <img
-                        src={user.image}
-                        alt={user.name ?? user.username ?? "User"}
-                        className="h-6 w-6 rounded-full object-cover"
-                      />
-                    ) : null}
-                    <span className="max-w-24 truncate text-xs font-medium text-zinc-800">
-                      {user.name ?? user.username}
-                    </span>
-                    <span
-                      title={syncing ? "雲端同步中..." : "雲端已同步"}
-                      className="inline-flex items-center text-zinc-400"
-                    >
-                      <Cloud
-                        className={cn("h-3.5 w-3.5", syncing && "animate-pulse text-zinc-950")}
-                      />
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => void logout()}
-                    title="登出"
-                    className="inline-flex h-9 items-center gap-1 rounded-xl border border-zinc-200 bg-white px-3 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-400 hover:text-zinc-950 cursor-pointer"
-                  >
-                    <LogOut className="h-3.5 w-3.5" />
-                    <span className="hidden sm:inline">登出</span>
-                  </button>
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  onClick={loginWithDiscord}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-zinc-950 px-3.5 text-xs font-medium text-white shadow-xs transition-colors hover:bg-zinc-800 cursor-pointer"
-                >
-                  <LogIn className="h-3.5 w-3.5" />
-                  Discord 登入
-                </button>
-              )
-            ) : null}
+            <UserMenu />
 
             <button
               type="button"

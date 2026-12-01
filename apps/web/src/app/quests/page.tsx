@@ -7,7 +7,7 @@ import { resolveMonsterImage } from "@/lib/utils";
 import type { Metadata } from "next";
 import Link from "next/link";
 
-export const revalidate = 1800;
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "破界星墓 & EX 關卡總覽",

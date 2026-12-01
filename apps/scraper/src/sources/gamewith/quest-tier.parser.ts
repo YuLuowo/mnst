@@ -18,12 +18,32 @@ function resolveUrl(value: string | null | undefined, baseUrl: string): string |
   }
 }
 
+/**
+ * GameWith 偶爾會對最新破界星墓 Boss 使用羅馬拼音檔名（如 merankorin_j.jpg、dovaooz_j.jpg），
+ * 在此提供穩定的檔名前綴對照表以避免漏抓。
+ */
+const GAMEWITH_SLUG_NUMBER_MAP: Record<string, number> = {
+  merankorin: 9101, // 梅蘭&可琳
+  dovaooz: 9592, // 多佛歐茲
+};
+
 function extractMonsterNumber(imageUrl: string | null): number | null {
   if (!imageUrl) return null;
-  const match = imageUrl.match(/\/(\d+)(?:[_.].*)?\.jpg(?:\?|$)/i);
-  if (!match?.[1]) return null;
-  const num = Number.parseInt(match[1], 10);
-  return Number.isFinite(num) && num > 0 ? num : null;
+  const numericMatch = imageUrl.match(/\/(\d+)(?:[_.].*)?\.(?:jpg|jpeg|png|webp)(?:\?|$)/i);
+  if (numericMatch?.[1]) {
+    const num = Number.parseInt(numericMatch[1], 10);
+    if (Number.isFinite(num) && num > 0) return num;
+  }
+
+  const slugMatch = imageUrl.match(/\/([a-z0-9_-]+)\.(?:jpg|jpeg|png|webp)(?:\?|$)/i);
+  if (slugMatch?.[1]) {
+    const slug = slugMatch[1].toLowerCase();
+    for (const [prefix, monsterNumber] of Object.entries(GAMEWITH_SLUG_NUMBER_MAP)) {
+      if (slug.startsWith(prefix)) return monsterNumber;
+    }
+  }
+
+  return null;
 }
 
 function normalizeTierLabel(rawLabel: string): string | null {

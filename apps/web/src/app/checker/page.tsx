@@ -2,7 +2,7 @@ import { CheckerClient } from "@/components/checker/checker-client";
 import { SITE_URL, fetchExQuests, fetchQuestTiers } from "@/lib/api";
 import type { Metadata } from "next";
 
-export const revalidate = 1800;
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "所持角色 Box & 破界星墓制霸檢核表",

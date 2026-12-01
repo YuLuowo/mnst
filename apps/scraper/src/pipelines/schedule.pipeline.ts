@@ -1,5 +1,5 @@
 import { buildQuestKey } from "@mnst/core";
-import { type NewQuestScheduleRow, lt, questSchedules, sql } from "@mnst/db";
+import { type NewQuestScheduleRow, and, gte, lt, notInArray, questSchedules, sql } from "@mnst/db";
 import { fetchText } from "../core/http.js";
 import { SafetyGuardError, type ScraperPipeline, logInfo } from "../core/pipeline.js";
 import { parseGameWithSchedule } from "../sources/gamewith/schedule.parser.js";
@@ -64,6 +64,16 @@ export const schedulePipeline: ScraperPipeline = {
           updatedAt: sql`excluded.updated_at`,
         },
       });
+
+    // 移除已不在最新排程中的未來舊鍵（例如時區修正或排程異動）
+    const activeKeys = rows.map((r) => r.questKey);
+    if (activeKeys.length > 0) {
+      await ctx.db
+        .delete(questSchedules)
+        .where(
+          and(gte(questSchedules.endAt, now), notInArray(questSchedules.questKey, activeKeys)),
+        );
+    }
 
     // 定期清理超過 30 天前的歷史降臨排程，避免資料表無限膨脹
     const cutoff = new Date(Date.now() - RETENTION_DAYS * 24 * 60 * 60 * 1000);

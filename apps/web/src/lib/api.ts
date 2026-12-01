@@ -166,24 +166,24 @@ export async function fetchSchedules(
 ): Promise<ScheduleItem[]> {
   const data = await apiFetch<{ data: ScheduleItem[] }>(
     `/schedules?status=${status}&limit=${limit}`,
-    180,
+    60,
   );
   return data.data;
 }
 
 export async function fetchExQuests(): Promise<Record<string, ExQuestEntry[]>> {
-  const data = await apiFetch<{ data: Record<string, ExQuestEntry[]> }>("/ex-quests", 1800);
+  const data = await apiFetch<{ data: Record<string, ExQuestEntry[]> }>("/ex-quests", 60);
   return data.data;
 }
 
 export async function fetchQuestTiers(): Promise<Record<string, QuestTierEntry[]>> {
-  const data = await apiFetch<{ data: Record<string, QuestTierEntry[]> }>("/quest-tiers", 1800);
+  const data = await apiFetch<{ data: Record<string, QuestTierEntry[]> }>("/quest-tiers", 60);
   return data.data;
 }
 
 export async function fetchScrapeRuns(): Promise<ScrapeRunItem[]> {
   try {
-    const data = await apiFetch<{ data: ScrapeRunItem[] }>("/system/scrape-runs", 300);
+    const data = await apiFetch<{ data: ScrapeRunItem[] }>("/system/scrape-runs", 60);
     return data.data;
   } catch {
     return [];
@@ -192,7 +192,7 @@ export async function fetchScrapeRuns(): Promise<ScrapeRunItem[]> {
 
 export async function fetchMonsterCount(): Promise<number> {
   try {
-    const data = await apiFetch<PaginatedMonsters>("/monsters?limit=1", 1800);
+    const data = await apiFetch<PaginatedMonsters>("/monsters?limit=1", 300);
     return data.pagination.total;
   } catch {
     return 4367;

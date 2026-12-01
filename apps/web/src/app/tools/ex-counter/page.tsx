@@ -2,7 +2,7 @@ import { ExCounterClient } from "@/components/tools/ex-counter-client";
 import { SITE_URL, fetchExQuests } from "@/lib/api";
 import type { Metadata } from "next";
 
-export const revalidate = 1800;
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "EX 關卡周回計數器",
