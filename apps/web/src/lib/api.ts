@@ -104,14 +104,32 @@ export interface ScrapeRunItem {
   finishedAt: string | null;
 }
 
+const RETRYABLE_STATUSES = new Set([502, 503, 504]);
+
 async function apiFetch<T>(path: string, revalidate = 300): Promise<T> {
-  const res = await fetch(`${API_BASE_URL}${path}`, {
-    next: { revalidate },
-  });
-  if (!res.ok) {
-    throw new Error(`API ${res.status}: ${path}`);
+  const maxAttempts = 4;
+  let lastError: unknown;
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      const res = await fetch(`${API_BASE_URL}${path}`, {
+        next: { revalidate },
+      });
+      if (res.ok) {
+        return (await res.json()) as T;
+      }
+      if (!RETRYABLE_STATUSES.has(res.status) || attempt === maxAttempts) {
+        throw new Error(`API ${res.status}: ${path}`);
+      }
+      lastError = new Error(`API ${res.status}: ${path}`);
+    } catch (err) {
+      lastError = err;
+      if (attempt === maxAttempts) break;
+    }
+    await new Promise((resolve) => setTimeout(resolve, attempt * 1000));
   }
-  return res.json() as Promise<T>;
+
+  throw lastError instanceof Error ? lastError : new Error(`API request failed: ${path}`);
 }
 
 export interface MonsterSearchParams {
