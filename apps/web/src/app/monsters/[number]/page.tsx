@@ -27,17 +27,20 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const name = monster.name ?? `No.${monster.number}`;
   const abilitiesText = monster.abilities.length > 0 ? monster.abilities.join("、") : "無主要陷阱";
   const description = `${name}（圖鑑編號 #${monster.number}）：${monster.element ?? ""}屬性、${monster.battleType ?? ""}、${monster.evolution ?? ""}。對應陷阱：${abilitiesText}。查看完整被動技能、SS 與降臨排程。`;
-  const img = resolveMonsterImage(monster.cdnImageUrl, monster.sourceImageUrl);
 
   return {
     title: `${name} (#${monster.number}) 圖鑑・被動技能・對應陷阱`,
     description,
     alternates: { canonical: `${SITE_URL}/monsters/${monster.number}` },
     openGraph: {
-      title: `${name} (#${monster.number}) | mnst 怪物彈珠圖鑑`,
+      title: `${name} (#${monster.number}) | MNST 怪物彈珠圖鑑`,
       description,
       url: `${SITE_URL}/monsters/${monster.number}`,
-      images: img ? [{ url: img, width: 256, height: 256, alt: name }] : undefined,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${name} (#${monster.number}) | MNST 怪物彈珠圖鑑`,
+      description,
     },
   };
 }
@@ -57,28 +60,45 @@ export default async function MonsterDetailPage({ params }: PageProps) {
       ? `/monsters?searched=1&abilities=${encodeURIComponent(monster.abilities.join(","))}`
       : "/monsters";
 
-  const faqJsonLd = {
+  const structuredData = {
     "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: [
+    "@graph": [
       {
-        "@type": "Question",
-        name: `${name}（#${monster.number}）對應哪些陷阱？`,
-        acceptedAnswer: {
-          "@type": "Answer",
-          text:
-            monster.abilities.length > 0
-              ? `${name} 對應的主要陷阱包含：${monster.abilities.join("、")}。`
-              : `${name} 目前圖鑑紀錄無主要陷阱對應。`,
-        },
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "首頁", item: SITE_URL },
+          { "@type": "ListItem", position: 2, name: "怪物圖鑑", item: `${SITE_URL}/monsters` },
+          {
+            "@type": "ListItem",
+            position: 3,
+            name: `${name} (#${monster.number})`,
+            item: `${SITE_URL}/monsters/${monster.number}`,
+          },
+        ],
       },
       {
-        "@type": "Question",
-        name: `${name} 的屬性、擊種與入手方式為何？`,
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: `${name} 為${monster.element ?? "未知"}屬性、${monster.battleType ?? "未知"}型態（${monster.evolution ?? "未知"}），入手方式：${monster.obtainMethod ?? "未標示"}。`,
-        },
+        "@type": "FAQPage",
+        mainEntity: [
+          {
+            "@type": "Question",
+            name: `${name}（#${monster.number}）對應哪些陷阱？`,
+            acceptedAnswer: {
+              "@type": "Answer",
+              text:
+                monster.abilities.length > 0
+                  ? `${name} 對應的主要陷阱包含：${monster.abilities.join("、")}。`
+                  : `${name} 目前圖鑑紀錄無主要陷阱對應。`,
+            },
+          },
+          {
+            "@type": "Question",
+            name: `${name} 的屬性、擊種與入手方式為何？`,
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: `${name} 為${monster.element ?? "未知"}屬性、${monster.battleType ?? "未知"}型態（${monster.evolution ?? "未知"}），入手方式：${monster.obtainMethod ?? "未標示"}。`,
+            },
+          },
+        ],
       },
     ],
   };
@@ -87,8 +107,8 @@ export default async function MonsterDetailPage({ params }: PageProps) {
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
       <script
         type="application/ld+json"
-        // biome-ignore lint/security/noDangerouslySetInnerHtml: Structured FAQ JSON-LD for SEO/GEO
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+        // biome-ignore lint/security/noDangerouslySetInnerHtml: Structured Breadcrumb + FAQ JSON-LD for SEO/GEO
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
 
       <div className="mb-6">

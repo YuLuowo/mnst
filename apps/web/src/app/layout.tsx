@@ -53,20 +53,35 @@ export const metadata: Metadata = {
   alternates: {
     canonical: SITE_URL,
   },
+  icons: {
+    icon: [{ url: "/icon.png", type: "image/png", sizes: "512x512" }],
+    apple: [{ url: "/icon.png", type: "image/png", sizes: "512x512" }],
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const websiteJsonLd = {
     "@context": "https://schema.org",
-    "@type": "WebSite",
-    name: "mnst 怪物彈珠圖鑑",
-    url: SITE_URL,
-    inLanguage: "zh-TW",
-    potentialAction: {
-      "@type": "SearchAction",
-      target: `${SITE_URL}/monsters?searched=1&q={search_term_string}`,
-      "query-input": "required name=search_term_string",
-    },
+    "@graph": [
+      {
+        "@type": "WebSite",
+        name: "MNST 怪物彈珠圖鑑",
+        alternateName: ["mnst", "怪物彈珠繁中工具站"],
+        url: SITE_URL,
+        inLanguage: "zh-TW",
+        potentialAction: {
+          "@type": "SearchAction",
+          target: `${SITE_URL}/monsters?searched=1&q={search_term_string}`,
+          "query-input": "required name=search_term_string",
+        },
+      },
+      {
+        "@type": "Organization",
+        name: "MNST 怪物彈珠資料平台",
+        url: SITE_URL,
+        logo: `${SITE_URL}/icon.png`,
+      },
+    ],
   };
 
   return (

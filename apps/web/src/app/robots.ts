@@ -9,7 +9,15 @@ export default function robots(): MetadataRoute.Robots {
         allow: "/",
       },
       {
-        userAgent: ["Googlebot", "OAI-SearchBot", "PerplexityBot", "ClaudeBot", "GPTBot"],
+        userAgent: [
+          "Googlebot",
+          "Google-Extended",
+          "OAI-SearchBot",
+          "PerplexityBot",
+          "ClaudeBot",
+          "GPTBot",
+          "Applebot-Extended",
+        ],
         allow: "/",
       },
     ],

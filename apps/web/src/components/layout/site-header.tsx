@@ -95,9 +95,11 @@ export function SiteHeader() {
       <div className="pointer-events-none sticky top-3 z-40 px-4 sm:top-4 sm:px-6">
         <header className="pointer-events-auto mx-auto flex h-16 max-w-6xl items-center justify-between rounded-2xl border border-zinc-200/80 bg-white/75 px-4 shadow-[0_8px_30px_rgba(0,0,0,0.06)] ring-1 ring-black/[0.03] backdrop-blur-xl backdrop-saturate-150 sm:px-6">
           <Link href="/" className="flex shrink-0 items-center gap-3 font-bold tracking-wider">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-zinc-950 font-mono text-sm font-bold text-white shadow-xs">
-              M
-            </span>
+            <img
+              src="/icon.png"
+              alt="MNST"
+              className="h-9 w-9 rounded-xl object-cover shadow-xs ring-1 ring-black/5"
+            />
             <span className="text-lg text-zinc-950">MNST</span>
           </Link>
 

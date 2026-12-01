@@ -1,6 +1,7 @@
 import { MonsterSearchClient } from "@/components/monsters/monster-search-client";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SITE_URL } from "@/lib/api";
+import { buildPageOg } from "@/lib/seo";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
@@ -9,6 +10,12 @@ export const metadata: Metadata = {
   description:
     "依屬性、星等、擊種、進化型態與 11 種主要陷阱交集（AND）篩選 4,300+ 隻《怪物彈珠》繁體中文圖鑑角色。",
   alternates: { canonical: `${SITE_URL}/monsters` },
+  ...buildPageOg({
+    path: "/monsters",
+    title: "怪物圖鑑與多陷阱篩選",
+    subtitle: "依屬性、星等、擊種、進化型態與 11 種主要陷阱交集反查 4,300+ 隻繁中角色。",
+    tag: "資料查詢",
+  }),
 };
 
 export default function MonstersPage() {

@@ -24,6 +24,12 @@ export class MonstersController {
     return this.monstersService.findAll(parsed.data);
   }
 
+  @Get("sitemap")
+  @ApiOperation({ summary: "取得全站怪物編號與更新時間清單（供 Sitemap 使用）" })
+  async findAllForSitemap() {
+    return this.monstersService.findAllForSitemap();
+  }
+
   @Get(":number")
   @ApiOperation({ summary: "取得單一怪物詳細資料" })
   async findByNumber(@Param("number", ParseIntPipe) number: number) {

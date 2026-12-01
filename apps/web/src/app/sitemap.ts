@@ -56,7 +56,24 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   try {
-    // 納入最新 100 隻熱門/最新怪物至主 Sitemap（未來可拆多份 sitemap 涵蓋全部 4,300+ 隻）
+    // 優先讀取全站輕量 Sitemap 端點（涵蓋全部 4,300+ 隻怪物）
+    const sitemapRes = await fetch(`${API_BASE_URL}/monsters/sitemap`, {
+      next: { revalidate: 3600 },
+    });
+    if (sitemapRes.ok) {
+      const payload = (await sitemapRes.json()) as {
+        data: Array<{ number: number; updatedAt: string }>;
+      };
+      const monsterRoutes: MetadataRoute.Sitemap = payload.data.map((m) => ({
+        url: `${SITE_URL}/monsters/${m.number}`,
+        lastModified: new Date(m.updatedAt),
+        changeFrequency: "weekly",
+        priority: 0.7,
+      }));
+      return [...staticRoutes, ...monsterRoutes];
+    }
+
+    // Fallback：若新端點尚未就緒則退回最新 100 隻
     const res = await fetch(`${API_BASE_URL}/monsters?limit=100&page=1`, {
       next: { revalidate: 3600 },
     });

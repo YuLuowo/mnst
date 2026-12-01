@@ -3,6 +3,7 @@ import { SpotlightCard } from "@/components/reactbits/spotlight-card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SITE_URL, fetchExQuests, fetchQuestTiers } from "@/lib/api";
+import { buildPageOg } from "@/lib/seo";
 import { resolveMonsterImage } from "@/lib/utils";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -14,6 +15,12 @@ export const metadata: Metadata = {
   description:
     "整理怪物彈珠最新破界星墓攻略階層（組別A、組別B、新階層）以及破界星墓、天魔的孤城、禁忌之獄、超絕/爆絕 EX 關卡清單。",
   alternates: { canonical: `${SITE_URL}/quests` },
+  ...buildPageOg({
+    path: "/quests",
+    title: "破界星墓 & EX 關卡總覽",
+    subtitle: "收錄最新 15 關破界星墓（組別A / 組別B / 新階層）與完整 EX 登場角色清單。",
+    tag: "高難度總覽",
+  }),
 };
 
 export default async function QuestsPage() {

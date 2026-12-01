@@ -76,6 +76,19 @@ export class MonstersService {
     };
   }
 
+  async findAllForSitemap() {
+    const rows = await this.db
+      .select({
+        number: monsters.number,
+        updatedAt: monsters.updatedAt,
+      })
+      .from(monsters)
+      .where(eq(monsters.isActive, true))
+      .orderBy(desc(monsters.number));
+
+    return { data: rows };
+  }
+
   async findByNumber(number: number) {
     const [monster] = await this.db
       .select()
