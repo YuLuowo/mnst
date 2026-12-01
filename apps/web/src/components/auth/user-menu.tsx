@@ -52,8 +52,8 @@ export function UserMenu() {
 
   if (loading) {
     return (
-      <div className="flex h-9 w-9 items-center justify-center" aria-label="載入登入狀態中">
-        <Skeleton className="h-9 w-9 rounded-full bg-zinc-200/80" />
+      <div className="flex h-9 items-center justify-center" aria-label="載入登入狀態中">
+        <Skeleton className="h-9 w-24 rounded-xl bg-zinc-200/80" />
       </div>
     );
   }
@@ -65,9 +65,10 @@ export function UserMenu() {
         onClick={loginWithDiscord}
         title="使用 Discord 登入"
         aria-label="使用 Discord 登入"
-        className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#5865F2] text-white shadow-xs transition-all hover:bg-[#4752C4] active:scale-95 cursor-pointer"
+        className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#5865F2] px-3.5 text-xs font-medium text-white shadow-xs transition-all hover:bg-[#4752C4] active:scale-95 cursor-pointer"
       >
-        <DiscordIcon className="h-[18px] w-[18px]" />
+        <DiscordIcon className="h-4 w-4 shrink-0" />
+        <span>Discord 登入</span>
       </button>
     );
   }
