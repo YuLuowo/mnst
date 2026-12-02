@@ -1,4 +1,4 @@
-import { fetchScrapeRuns } from "@/lib/api";
+import { GITHUB_ISSUES_URL, fetchScrapeRuns } from "@/lib/api";
 import { formatTaiwanTime } from "@/lib/utils";
 import Link from "next/link";
 
@@ -20,7 +20,7 @@ export async function SiteFooter() {
             ) : null}
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-4">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <Link href="/monsters" className="hover:text-zinc-950">
             圖鑑篩選
           </Link>
@@ -30,6 +30,24 @@ export async function SiteFooter() {
           <Link href="/quests" className="hover:text-zinc-950">
             破界星墓 / EX
           </Link>
+          <Link href="/bot" className="font-medium text-zinc-700 hover:text-zinc-950">
+            Discord Bot
+          </Link>
+          <span className="hidden text-zinc-300 sm:inline">|</span>
+          <Link href="/terms" className="hover:text-zinc-950">
+            服務條款
+          </Link>
+          <Link href="/privacy" className="hover:text-zinc-950">
+            隱私權政策
+          </Link>
+          <a
+            href={GITHUB_ISSUES_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="hover:text-zinc-950"
+          >
+            問題回報
+          </a>
           <Link href="/llms.txt" className="hover:text-zinc-950">
             llms.txt
           </Link>

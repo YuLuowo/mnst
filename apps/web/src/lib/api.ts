@@ -4,6 +4,18 @@ export const API_BASE_URL =
 export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") || "https://mnst.yuluowo.com";
 
+export const DISCORD_CLIENT_ID =
+  process.env.NEXT_PUBLIC_DISCORD_CLIENT_ID ||
+  process.env.DISCORD_CLIENT_ID ||
+  "1576964507870302291";
+
+export const DISCORD_BOT_GUILD_INVITE_URL = `https://discord.com/oauth2/authorize?client_id=${DISCORD_CLIENT_ID}&permissions=19456&integration_type=0&scope=bot+applications.commands`;
+
+export const DISCORD_BOT_USER_INSTALL_URL = `https://discord.com/oauth2/authorize?client_id=${DISCORD_CLIENT_ID}&integration_type=1&scope=applications.commands`;
+
+export const GITHUB_REPO_URL = "https://github.com/YuLuowo/mnst";
+export const GITHUB_ISSUES_URL = "https://github.com/YuLuowo/mnst/issues";
+
 export interface MonsterItem {
   number: number;
   name: string | null;
