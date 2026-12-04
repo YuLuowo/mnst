@@ -44,7 +44,7 @@ const DATA_LINKS = [
   {
     href: "/zekkyu",
     title: "絕級關卡一覽",
-    description: "收錄全部黎絕、轟絕、爆絕、超絕與超絕・廻關卡，點擊直達 GameWith 攻略。",
+    description: "彙整全部黎絕、轟絕、爆絕、超絕與超絕・廻關卡，支援難度與屬性快速篩選。",
     icon: Swords,
   },
   {

@@ -8,8 +8,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { ZekkyuQuestEntry } from "@/lib/api";
 import { cn, resolveMonsterImage } from "@/lib/utils";
 import { ELEMENTS, ZEKKYU_DIFFICULTIES } from "@mnst/core";
-import { BookOpen, ExternalLink, Search, X } from "lucide-react";
-import Link from "next/link";
+import { ExternalLink, Search, X } from "lucide-react";
 import { useMemo, useState } from "react";
 
 interface ZekkyuQuestsClientProps {
@@ -179,12 +178,9 @@ export function ZekkyuQuestsClient({ zekkyuQuests }: ZekkyuQuestsClientProps) {
           </div>
         </div>
 
-        <div className="flex items-center justify-between text-xs text-zinc-500">
-          <span>
-            顯示 <strong className="font-mono text-zinc-900">{filteredTotal}</strong> / {totalCount}{" "}
-            個絕級關卡
-          </span>
-          <span>點擊卡片直接開啟對應 GameWith 攻略頁</span>
+        <div className="text-xs text-zinc-500">
+          顯示 <strong className="font-mono text-zinc-900">{filteredTotal}</strong> / {totalCount}{" "}
+          個絕級關卡
         </div>
       </div>
 
@@ -217,72 +213,59 @@ export function ZekkyuQuestsClient({ zekkyuQuests }: ZekkyuQuestsClientProps) {
                   );
 
                   return (
-                    <SpotlightCard
+                    <a
                       key={item.id}
-                      className="group flex items-center justify-between gap-2 p-3.5 transition-colors hover:border-zinc-400"
+                      href={item.guideUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="group block min-w-0"
                     >
-                      <a
-                        href={item.guideUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="flex min-w-0 flex-1 items-center gap-3.5"
-                      >
-                        <MonsterAvatar src={img} alt={displayName} size="md" />
-                        <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <Badge
-                              variant="outline"
-                              className={cn(
-                                "px-1.5 py-0 text-[10px]",
-                                item.subLabel === "EX"
-                                  ? "border-zinc-950 bg-zinc-950 text-white"
-                                  : getDifficultyStyle(difficulty),
-                              )}
-                            >
-                              {item.subLabel ?? difficulty}
-                            </Badge>
-                            {item.monster?.element ? (
-                              <Badge variant="outline" className="gap-1 px-1.5 py-0 text-[10px]">
-                                <span
-                                  className={cn(
-                                    "h-1.5 w-1.5 rounded-full",
-                                    ELEMENT_DOT_CLASS[item.monster.element] ?? "bg-zinc-400",
-                                  )}
-                                />
-                                {item.monster.element}
+                      <SpotlightCard className="p-4 transition-colors group-hover:border-zinc-400">
+                        <div className="flex items-center gap-3.5">
+                          <MonsterAvatar src={img} alt={displayName} size="md" />
+                          <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <Badge
+                                variant="outline"
+                                className={cn(
+                                  "px-1.5 py-0 text-[10px]",
+                                  item.subLabel === "EX"
+                                    ? "border-zinc-950 bg-zinc-950 text-white"
+                                    : getDifficultyStyle(difficulty),
+                                )}
+                              >
+                                {item.subLabel ?? difficulty}
                               </Badge>
-                            ) : null}
-                            {item.monsterNumber ? (
-                              <span className="font-mono text-[11px] text-zinc-400">
-                                #{item.monsterNumber}
-                              </span>
+                              {item.monster?.element ? (
+                                <Badge variant="outline" className="gap-1 px-1.5 py-0 text-[10px]">
+                                  <span
+                                    className={cn(
+                                      "h-1.5 w-1.5 rounded-full",
+                                      ELEMENT_DOT_CLASS[item.monster.element] ?? "bg-zinc-400",
+                                    )}
+                                  />
+                                  {item.monster.element}
+                                </Badge>
+                              ) : null}
+                              {item.monsterNumber ? (
+                                <span className="font-mono text-[11px] text-zinc-400">
+                                  #{item.monsterNumber}
+                                </span>
+                              ) : null}
+                            </div>
+
+                            <p className="mt-1 flex items-center gap-1 text-sm font-semibold text-zinc-950 group-hover:underline">
+                              <span className="truncate">{displayName}</span>
+                              <ExternalLink className="h-3 w-3 shrink-0 text-zinc-400 transition-transform group-hover:translate-x-0.5 group-hover:text-zinc-700" />
+                            </p>
+
+                            {showOriginalJp ? (
+                              <p className="truncate text-[11px] text-zinc-400">{item.questName}</p>
                             ) : null}
                           </div>
-
-                          <p className="mt-1 flex items-center gap-1 truncate text-sm font-semibold text-zinc-950 group-hover:underline">
-                            <span className="truncate">{displayName}</span>
-                            <ExternalLink className="h-3 w-3 shrink-0 text-zinc-400 transition-transform group-hover:translate-x-0.5 group-hover:text-zinc-700" />
-                          </p>
-
-                          {showOriginalJp ? (
-                            <p className="truncate text-[11px] text-zinc-400">{item.questName}</p>
-                          ) : (
-                            <p className="text-[11px] text-zinc-400">開啟 GameWith 攻略</p>
-                          )}
                         </div>
-                      </a>
-
-                      {item.monsterNumber ? (
-                        <Link
-                          href={`/monsters/${item.monsterNumber}`}
-                          title={`查看 ${displayName} 本站圖鑑`}
-                          aria-label={`查看 ${displayName} 本站圖鑑`}
-                          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-500 transition-colors hover:border-zinc-400 hover:bg-zinc-50 hover:text-zinc-950"
-                        >
-                          <BookOpen className="h-3.5 w-3.5" />
-                        </Link>
-                      ) : null}
-                    </SpotlightCard>
+                      </SpotlightCard>
+                    </a>
                   );
                 })}
               </div>
