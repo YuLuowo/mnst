@@ -20,6 +20,7 @@ import {
   Home,
   Menu,
   Sparkles,
+  Swords,
   Users,
   X,
 } from "lucide-react";
@@ -39,6 +40,12 @@ const DATA_LINKS = [
     title: "絕級降臨排程",
     description: "自動換算台灣時間（UTC+8），查看現在降臨中與近期超絕～黎絕排程。",
     icon: CalendarClock,
+  },
+  {
+    href: "/zekkyu",
+    title: "絕級關卡一覽",
+    description: "收錄全部黎絕、轟絕、爆絕、超絕與超絕・廻關卡，點擊直達 GameWith 攻略。",
+    icon: Swords,
   },
   {
     href: "/quests",
@@ -135,7 +142,7 @@ export function SiteHeader() {
                     資料查詢
                   </NavigationMenuTrigger>
                   <NavigationMenuContent>
-                    <ul className="grid w-[460px] gap-2 p-3">
+                    <ul className="grid w-[560px] grid-cols-2 gap-2 p-3">
                       {DATA_LINKS.map(({ href, title, description, icon: Icon }) => {
                         const active = pathname.startsWith(href);
                         return (

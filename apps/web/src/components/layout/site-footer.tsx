@@ -27,6 +27,9 @@ export async function SiteFooter() {
           <Link href="/schedules" className="hover:text-zinc-950">
             降臨排程
           </Link>
+          <Link href="/zekkyu" className="hover:text-zinc-950">
+            絕級一覽
+          </Link>
           <Link href="/quests" className="hover:text-zinc-950">
             破界星墓 / EX
           </Link>

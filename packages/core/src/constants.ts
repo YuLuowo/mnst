@@ -58,12 +58,16 @@ export type ExQuestCategory = (typeof EX_QUEST_CATEGORIES)[number];
 export const QUEST_TIERS = ["組別A", "組別B", "新階層", "1-5", "6-10"] as const;
 export type QuestTier = (typeof QUEST_TIERS)[number];
 
+export const ZEKKYU_DIFFICULTIES = ["黎絕", "轟絕", "爆絕", "超絕", "超絕・廻"] as const;
+export type ZekkyuDifficulty = (typeof ZEKKYU_DIFFICULTIES)[number];
+
 export const PIPELINE_NAMES = [
   "monster",
   "sync-images",
   "schedule",
   "ex-quest",
   "quest-tier",
+  "zekkyu-quest",
 ] as const;
 export type PipelineName = (typeof PIPELINE_NAMES)[number];
 

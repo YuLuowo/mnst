@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       pipeline:
-        description: "Pipeline to run (all, monster, sync-images, ex-quest, quest-tier)"
+        description: "Pipeline to run (all, monster, sync-images, ex-quest, quest-tier, zekkyu-quest)"
         type: choice
         default: all
         options:
@@ -13,6 +13,7 @@ on:
           - sync-images
           - ex-quest
           - quest-tier
+          - zekkyu-quest
       dry_run:
         description: "Dry run without writing to DB or R2"
         type: boolean
@@ -71,7 +72,7 @@ jobs:
 
           TARGET="${{ inputs.pipeline }}"
           if [ -z "$TARGET" ] || [ "$TARGET" = "all" ]; then
-            pnpm --filter @mnst/scraper run scrape -- monster sync-images ex-quest quest-tier $FLAGS
+            pnpm --filter @mnst/scraper run scrape -- monster sync-images ex-quest quest-tier zekkyu-quest $FLAGS
           else
             pnpm --filter @mnst/scraper run scrape -- "$TARGET" $FLAGS
           fi

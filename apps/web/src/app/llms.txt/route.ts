@@ -27,6 +27,7 @@ export async function GET() {
     `- 圖鑑與多陷阱篩選：${SITE_URL}/monsters`,
     `- 怪物詳情頁：${SITE_URL}/monsters/{number}（例如 ${SITE_URL}/monsters/9592）`,
     `- 絕級降臨排程（台灣時間）：${SITE_URL}/schedules`,
+    `- 絕級關卡一覽（黎絕/轟絕/爆絕/超絕/超絕廻，直連 GameWith 攻略）：${SITE_URL}/zekkyu`,
     `- 破界星墓與 EX 關卡總覽：${SITE_URL}/quests`,
     `- 所持角色 Box 與破界星墓/EX 制霸檢核表：${SITE_URL}/checker`,
     `- 4 人隊伍編成與作業分享器：${SITE_URL}/team-builder`,
@@ -46,6 +47,7 @@ export async function GET() {
     `- GET ${API_BASE_URL}/schedules?status=upcoming`,
     `- GET ${API_BASE_URL}/ex-quests`,
     `- GET ${API_BASE_URL}/quest-tiers`,
+    `- GET ${API_BASE_URL}/zekkyu-quests`,
     "- Swagger 文件：https://api.mnst.yuluowo.com/docs",
   ].join("\n");
 

@@ -35,6 +35,7 @@ export async function GET() {
     `- 怪物圖鑑與多陷阱交集篩選：${SITE_URL}/monsters`,
     `- 怪物詳細頁：${SITE_URL}/monsters/{number}（含動態 OG 圖卡、被動技能、SS、對應陷阱與 FAQ）`,
     `- 絕級降臨排程（台灣時間 UTC+8）：${SITE_URL}/schedules`,
+    `- 絕級關卡一覽（黎絕/轟絕/爆絕/超絕/超絕廻，直連 GameWith 攻略）：${SITE_URL}/zekkyu`,
     `- 破界星墓 & EX 關卡總覽：${SITE_URL}/quests`,
     `- 所持角色 Box & 制霸檢核表：${SITE_URL}/checker`,
     `- EX 周回計數器（長條圖、至寶/結算加倍統計、PNG 匯出）：${SITE_URL}/tools/ex-counter`,

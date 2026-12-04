@@ -14,6 +14,8 @@ import { SchedulesService } from "./modules/schedules/schedules.service.js";
 import { SystemController } from "./modules/system/system.controller.js";
 import { UserDataController } from "./modules/user-data/user-data.controller.js";
 import { UserDataService } from "./modules/user-data/user-data.service.js";
+import { ZekkyuQuestsController } from "./modules/zekkyu-quests/zekkyu-quests.controller.js";
+import { ZekkyuQuestsService } from "./modules/zekkyu-quests/zekkyu-quests.service.js";
 
 @Module({
   imports: [DatabaseModule],
@@ -24,6 +26,7 @@ import { UserDataService } from "./modules/user-data/user-data.service.js";
     SchedulesController,
     ExQuestsController,
     QuestTiersController,
+    ZekkyuQuestsController,
     SystemController,
   ],
   providers: [
@@ -34,6 +37,7 @@ import { UserDataService } from "./modules/user-data/user-data.service.js";
     SchedulesService,
     ExQuestsService,
     QuestTiersService,
+    ZekkyuQuestsService,
   ],
 })
 export class AppModule {}

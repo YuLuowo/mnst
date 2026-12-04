@@ -4,6 +4,7 @@ import { parseMonsters } from "../sources/biligame/monster.parser.js";
 import { parseExQuests } from "../sources/gamewith/ex-quest.parser.js";
 import { parseQuestTierItems } from "../sources/gamewith/quest-tier.parser.js";
 import { parseGameWithSchedule, parseSchedulePeriod } from "../sources/gamewith/schedule.parser.js";
+import { parseZekkyuQuests } from "../sources/gamewith/zekkyu-quest.parser.js";
 
 describe("converter", () => {
   it("converts simplified Chinese and applies Monster Strike terminology", () => {
@@ -162,6 +163,65 @@ describe("parseQuestTierItems", () => {
       { monsterNumber: 1001, tier: "1-5", slotOrder: 1 },
       { monsterNumber: 1002, tier: "1-5", slotOrder: 2 },
       { monsterNumber: 2001, tier: "6-10", slotOrder: 1 },
+    ]);
+  });
+});
+
+describe("parseZekkyuQuests", () => {
+  it("extracts Zekkyu quests across sections with guideUrl, subLabel, and numeric or nullable monsterNumber", () => {
+    const html = `
+      <h2>黎絶クエスト一覧83</h2>
+      <div class="monst-tekisei-table">
+        <table>
+          <tr>
+            <td>
+              <a href="https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/577516">
+                <img src="https://img.gamewith.jp/assets/images/common/transparent1px.png" data-original="https://img.gamewith.jp/article_tools/monst/gacha/9438.jpg" alt="セレボラ" />
+                <noscript><img src="https://img.gamewith.jp/article_tools/monst/gacha/9438.jpg" alt="セレボラ" /></noscript>
+                セレボラ<br>【黎絶】
+              </a>
+            </td>
+          </tr>
+        </table>
+      </div>
+      <h2>超絶クエスト一覧12</h2>
+      <div class="monst-tekisei-table">
+        <table>
+          <tr>
+            <td>
+              <a href="https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/580698">
+                <img src="https://img.gamewith.jp/assets/images/common/transparent1px.png" data-original="https://img.gamewith.jp/article_tools/monst/gacha/shugo_54.jpg" alt="叫喚" />
+                叫喚<br>【超絶】
+              </a>
+            </td>
+          </tr>
+        </table>
+      </div>
+    `;
+
+    const items = parseZekkyuQuests(
+      html,
+      "https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/21559",
+    );
+    expect(items).toEqual([
+      {
+        difficulty: "黎絕",
+        questName: "セレボラ",
+        subLabel: "黎絕",
+        guideUrl: "https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/577516",
+        monsterNumber: 9438,
+        sourceImageUrl: "https://img.gamewith.jp/article_tools/monst/gacha/9438.jpg",
+        sortOrder: 1,
+      },
+      {
+        difficulty: "超絕",
+        questName: "叫喚",
+        subLabel: "超絕",
+        guideUrl: "https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/580698",
+        monsterNumber: null,
+        sourceImageUrl: "https://img.gamewith.jp/article_tools/monst/gacha/shugo_54.jpg",
+        sortOrder: 1,
+      },
     ]);
   });
 });

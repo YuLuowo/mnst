@@ -104,6 +104,24 @@ export interface QuestTierEntry {
   };
 }
 
+export interface ZekkyuQuestEntry {
+  id: number;
+  difficulty: string;
+  questName: string;
+  subLabel: string | null;
+  guideUrl: string;
+  monsterNumber: number | null;
+  sourceImageUrl: string | null;
+  sortOrder: number;
+  monster: {
+    number: number;
+    name: string | null;
+    element: string | null;
+    cdnImageUrl: string | null;
+    sourceImageUrl: string | null;
+  } | null;
+}
+
 export interface ScrapeRunItem {
   id: string;
   pipeline: string;
@@ -209,6 +227,15 @@ export async function fetchExQuests(): Promise<Record<string, ExQuestEntry[]>> {
 export async function fetchQuestTiers(): Promise<Record<string, QuestTierEntry[]>> {
   const data = await apiFetch<{ data: Record<string, QuestTierEntry[]> }>("/quest-tiers", 60);
   return data.data;
+}
+
+export async function fetchZekkyuQuests(): Promise<Record<string, ZekkyuQuestEntry[]>> {
+  try {
+    const data = await apiFetch<{ data: Record<string, ZekkyuQuestEntry[]> }>("/zekkyu-quests", 60);
+    return data.data;
+  } catch {
+    return {};
+  }
 }
 
 export async function fetchScrapeRuns(): Promise<ScrapeRunItem[]> {

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { EX_QUEST_CATEGORIES } from "./constants.js";
+import { EX_QUEST_CATEGORIES, ZEKKYU_DIFFICULTIES } from "./constants.js";
 
 export const monsterInputSchema = z.object({
   number: z.number().int().positive(),
@@ -43,6 +43,17 @@ export const questTierItemInputSchema = z.object({
   slotOrder: z.number().int().positive(),
 });
 export type QuestTierItemInput = z.infer<typeof questTierItemInputSchema>;
+
+export const zekkyuQuestInputSchema = z.object({
+  difficulty: z.enum(ZEKKYU_DIFFICULTIES),
+  questName: z.string().min(1),
+  subLabel: z.string().nullable(),
+  guideUrl: z.string().url(),
+  monsterNumber: z.number().int().positive().nullable(),
+  sourceImageUrl: z.string().url().nullable(),
+  sortOrder: z.number().int().positive(),
+});
+export type ZekkyuQuestInput = z.infer<typeof zekkyuQuestInputSchema>;
 
 export const monsterQuerySchema = z.object({
   q: z.string().trim().min(1).max(100).optional(),

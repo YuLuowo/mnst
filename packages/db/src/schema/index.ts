@@ -4,11 +4,13 @@ import { monsters } from "./monsters";
 import { questTierItems } from "./quest-tiers";
 import { questSchedules } from "./schedules";
 import { accounts, users } from "./users";
+import { zekkyuQuests } from "./zekkyu-quests";
 
 export * from "./monsters";
 export * from "./schedules";
 export * from "./ex-quests";
 export * from "./quest-tiers";
+export * from "./zekkyu-quests";
 export * from "./scrape-runs";
 export * from "./users";
 export * from "./user-data";
@@ -17,6 +19,7 @@ export const monstersRelations = relations(monsters, ({ many }) => ({
   schedules: many(questSchedules),
   exQuests: many(exQuests),
   questTierItems: many(questTierItems),
+  zekkyuQuests: many(zekkyuQuests),
 }));
 
 export const questSchedulesRelations = relations(questSchedules, ({ one }) => ({
@@ -36,6 +39,13 @@ export const exQuestsRelations = relations(exQuests, ({ one }) => ({
 export const questTierItemsRelations = relations(questTierItems, ({ one }) => ({
   monster: one(monsters, {
     fields: [questTierItems.monsterNumber],
+    references: [monsters.number],
+  }),
+}));
+
+export const zekkyuQuestsRelations = relations(zekkyuQuests, ({ one }) => ({
+  monster: one(monsters, {
+    fields: [zekkyuQuests.monsterNumber],
     references: [monsters.number],
   }),
 }));
