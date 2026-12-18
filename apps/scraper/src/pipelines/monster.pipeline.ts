@@ -95,18 +95,21 @@ export const monsterPipeline: ScraperPipeline = {
     const existingRows = await ctx.db
       .select({
         number: monsters.number,
+        sourceUrl: monsters.sourceUrl,
         contentHash: monsters.contentHash,
         sourceImageUrl: monsters.sourceImageUrl,
       })
       .from(monsters)
       .where(eq(monsters.isActive, true));
 
-    if (!ctx.force && !ctx.limit && existingRows.length > 100) {
-      const minExpected = Math.floor(existingRows.length * 0.9);
+    // 以「獨立角色頁數 (sourceUrl)」比對 Safety Guard，避免全進化形態收錄（~9,000+）後誤觸發
+    const uniqueCharacterPages = new Set(existingRows.map((r) => r.sourceUrl).filter(Boolean)).size;
+    if (!ctx.force && !ctx.limit && uniqueCharacterPages > 100) {
+      const minExpected = Math.floor(uniqueCharacterPages * 0.85);
       if (prepared.length < minExpected) {
         throw new SafetyGuardError(
-          `Safety Guard 觸發：本次抓取 ${prepared.length} 筆，低於既有活躍數量的 90% (${minExpected} 筆)`,
-          { fetched: prepared.length, existingActive: existingRows.length, minExpected },
+          `Safety Guard 觸發：本次抓取 ${prepared.length} 筆，低於既有獨立角色頁數的 85% (${minExpected} 筆)`,
+          { fetched: prepared.length, uniqueCharacterPages, minExpected },
         );
       }
     }

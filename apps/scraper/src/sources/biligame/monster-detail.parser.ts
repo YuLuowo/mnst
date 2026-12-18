@@ -1,8 +1,18 @@
+import { extractAbilities, normalizeElement } from "@mnst/core";
 import type { EvolutionChainEntry } from "@mnst/db";
 import { toTraditional } from "../../core/converter.js";
 
 export interface ParsedMonsterDetail {
   number: number;
+  name: string | null;
+  category: string | null;
+  star: number | null;
+  element: string | null;
+  battleType: string | null;
+  evolution: string | null;
+  obtainMethod: string | null;
+  info: string[];
+  abilities: string[];
   jpName: string | null;
   race: string | null;
   warType: string | null;
@@ -237,20 +247,46 @@ export function parseBiliMonsterDetailWikitext(wikitext: string): ParsedMonsterD
 
     const passivesList = splitSlashList(p.被动技能);
     const gaugePassives = splitSlashList(p.聚能被动);
+    const connectSkill = cleanTraditional(p.连携技能, false);
+    const race = cleanTraditional(p.种族, false);
+    const warType = cleanTraditional(p.战型, false);
+    const luckSkill = cleanTraditional(p.运气技能, false);
+    const battleType = cleanTraditional(p.击种类型, false);
+    const starParsed = Number.parseInt((p.星数 ?? "").replace(/[^\d]/g, ""), 10);
+    const star =
+      Number.isFinite(starParsed) && starParsed >= 1 && starParsed <= 10 ? starParsed : null;
+    const info = [
+      battleType ? `${battleType}${gaugePassives.length > 0 ? "聚能" : ""}` : null,
+      race,
+      warType,
+      luckSkill,
+    ].filter((v): v is string => Boolean(v));
+    const abilities = extractAbilities(
+      [...passivesList, ...gaugePassives, connectSkill ?? ""].filter(Boolean),
+    );
 
     details.push({
       number: num,
+      name: cleanTraditional(p.角色名称, false),
+      category: cleanTraditional(p.弹珠类型, false),
+      star,
+      element: normalizeElement(cleanTraditional(p.属性, false)),
+      battleType,
+      evolution: cleanTraditional(p.弹珠形态, false),
+      obtainMethod: cleanTraditional(p.入手方式, false),
+      info,
+      abilities,
       jpName: cleanWikiText(p.角色日文名, false),
-      race: cleanTraditional(p.种族, false),
-      warType: cleanTraditional(p.战型, false),
-      luckSkill: cleanTraditional(p.运气技能, false),
+      race,
+      warType,
+      luckSkill,
       series: cleanTraditional(p.所属系列, false),
       cv,
       heroSlots: cleanTraditional(p.英雄果实, false),
       recommendedFruits: cleanTraditional(p.推荐果实, false),
       passives: passivesList.length > 0 ? passivesList : null,
       gaugePassives,
-      connectSkill: cleanTraditional(p.连携技能, false),
+      connectSkill,
       connectCondition: cleanTraditional(p.连携条件, false),
       shotSkill: cleanTraditional(p.弹射技能, false),
       assistSkill: cleanTraditional(p.协助技能, false),
