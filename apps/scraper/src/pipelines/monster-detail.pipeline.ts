@@ -1,5 +1,5 @@
 import { desc, eq, monsters } from "@mnst/db";
-import { fetchText } from "../core/http.js";
+import { fetchText, mapWithConcurrency } from "../core/http.js";
 import { type ScraperPipeline, logInfo } from "../core/pipeline.js";
 import {
   type ParsedMonsterDetail,
@@ -213,52 +213,61 @@ export const monsterDetailPipeline: ScraperPipeline = {
       await sleep(80);
     }
 
-    // Persist updates to Supabase
+    // Persist updates to Supabase concurrently (20x faster than sequential WAN updates)
     const now = new Date();
+    const detailList = [...detailMap.values()];
     let updated = 0;
-    for (const detail of detailMap.values()) {
-      const artworkUrl = artworkMap.get(detail.number) ?? null;
-      await ctx.db
-        .update(monsters)
-        .set({
-          jpName: detail.jpName,
-          race: detail.race,
-          warType: detail.warType,
-          luckSkill: detail.luckSkill,
-          series: detail.series,
-          cv: detail.cv,
-          heroSlots: detail.heroSlots,
-          recommendedFruits: detail.recommendedFruits,
-          ...(detail.passives ? { passives: detail.passives } : {}),
-          gaugePassives: detail.gaugePassives,
-          connectSkill: detail.connectSkill,
-          connectCondition: detail.connectCondition,
-          shotSkill: detail.shotSkill,
-          assistSkill: detail.assistSkill,
-          mainBump: detail.mainBump,
-          mainBumpElement: detail.mainBumpElement,
-          mainBumpPower: detail.mainBumpPower,
-          subBump: detail.subBump,
-          subBumpElement: detail.subBumpElement,
-          subBumpPower: detail.subBumpPower,
-          hp: detail.hp,
-          attack: detail.attack,
-          speed: detail.speed,
-          hp99: detail.hp99,
-          attack99: detail.attack99,
-          speed99: detail.speed99,
-          ...(detail.strikeShot ? { strikeShot: detail.strikeShot } : {}),
-          ssStage1: detail.ssStage1,
-          ssStage2: detail.ssStage2,
-          ssVoice: detail.ssVoice,
-          evolutionChain: detail.evolutionChain,
-          ...(artworkUrl ? { sourceArtworkUrl: artworkUrl } : {}),
-          detailSyncedAt: now,
-          updatedAt: now,
-        })
-        .where(eq(monsters.number, detail.number));
-      updated++;
-    }
+    await mapWithConcurrency(
+      detailList,
+      20,
+      async (detail) => {
+        const artworkUrl = artworkMap.get(detail.number) ?? null;
+        await ctx
+          .db!.update(monsters)
+          .set({
+            jpName: detail.jpName,
+            race: detail.race,
+            warType: detail.warType,
+            luckSkill: detail.luckSkill,
+            series: detail.series,
+            cv: detail.cv,
+            heroSlots: detail.heroSlots,
+            recommendedFruits: detail.recommendedFruits,
+            ...(detail.passives ? { passives: detail.passives } : {}),
+            gaugePassives: detail.gaugePassives,
+            connectSkill: detail.connectSkill,
+            connectCondition: detail.connectCondition,
+            shotSkill: detail.shotSkill,
+            assistSkill: detail.assistSkill,
+            mainBump: detail.mainBump,
+            mainBumpElement: detail.mainBumpElement,
+            mainBumpPower: detail.mainBumpPower,
+            subBump: detail.subBump,
+            subBumpElement: detail.subBumpElement,
+            subBumpPower: detail.subBumpPower,
+            hp: detail.hp,
+            attack: detail.attack,
+            speed: detail.speed,
+            hp99: detail.hp99,
+            attack99: detail.attack99,
+            speed99: detail.speed99,
+            ...(detail.strikeShot ? { strikeShot: detail.strikeShot } : {}),
+            ssStage1: detail.ssStage1,
+            ssStage2: detail.ssStage2,
+            ssVoice: detail.ssVoice,
+            evolutionChain: detail.evolutionChain,
+            ...(artworkUrl ? { sourceArtworkUrl: artworkUrl } : {}),
+            detailSyncedAt: now,
+            updatedAt: now,
+          })
+          .where(eq(monsters.number, detail.number));
+        updated++;
+        if (updated % 500 === 0 || updated === detailList.length) {
+          logInfo("monster-detail", `已寫入資料庫 ${updated}/${detailList.length} 筆`);
+        }
+      },
+      0,
+    );
 
     return {
       fetchedCount: limitedTitles.length,
