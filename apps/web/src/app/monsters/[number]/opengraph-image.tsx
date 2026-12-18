@@ -3,7 +3,7 @@ import { OG_SIZE, buildOgFonts, loadBrandIconDataUri, loadMonsterImageForOg } fr
 import { ImageResponse } from "next/og";
 
 export const runtime = "nodejs";
-export const alt = "MNST 怪物圖鑑詳情";
+export const alt = "MNST 怪物彈珠圖鑑詳情";
 export const size = OG_SIZE;
 export const contentType = "image/png";
 
@@ -42,7 +42,7 @@ export default async function MonsterOpenGraphImage({
     monster?.star ? `★${monster.star}` : "",
   ].filter(Boolean);
 
-  const allText = `MNST mnst.yuluowo.com 怪物圖鑑 對應陷阱 無主要陷阱 #${rawNumber} ${name} ${badges.join(" ")} ${abilities.join(" ")}`;
+  const allText = `MNST mnst.yuluowo.com 怪物彈珠圖鑑 對應陷阱 無主要陷阱 #${rawNumber} ${name} ${badges.join(" ")} ${abilities.join(" ")}`;
   const fonts = await buildOgFonts(allText);
   const elemStyle = ELEMENT_COLORS[element] ?? { bg: "#f4f4f5", fg: "#18181b" };
 
@@ -75,7 +75,7 @@ export default async function MonsterOpenGraphImage({
             />
           ) : null}
           <span style={{ fontSize: "26px", fontWeight: 700, letterSpacing: "0.06em" }}>
-            MNST 怪物圖鑑
+            MNST 怪物彈珠圖鑑
           </span>
         </div>
 

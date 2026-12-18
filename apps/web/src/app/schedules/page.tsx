@@ -6,7 +6,7 @@ import type { Metadata } from "next";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "絕級降臨排程（台灣時間 UTC+8）",
+  title: "怪物彈珠降臨時間表｜台服 UTC+8 絕級排程",
   description:
     "即時同步怪物彈珠超絕、爆絕、轟絕、黎絕降臨排程，自動換算台灣時間（UTC+8）並支援一鍵加入 Google 行事曆。",
   alternates: { canonical: `${SITE_URL}/schedules` },

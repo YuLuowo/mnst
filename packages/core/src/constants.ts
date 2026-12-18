@@ -63,11 +63,15 @@ export type ZekkyuDifficulty = (typeof ZEKKYU_DIFFICULTIES)[number];
 
 export const PIPELINE_NAMES = [
   "monster",
+  "monster-detail",
   "sync-images",
+  "sync-artworks",
   "schedule",
   "ex-quest",
   "quest-tier",
   "zekkyu-quest",
+  "events",
+  "endgame-quests",
 ] as const;
 export type PipelineName = (typeof PIPELINE_NAMES)[number];
 

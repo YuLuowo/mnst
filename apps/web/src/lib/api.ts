@@ -16,11 +16,19 @@ export const DISCORD_BOT_USER_INSTALL_URL = `https://discord.com/oauth2/authoriz
 export const GITHUB_REPO_URL = "https://github.com/YuLuowo/mnst";
 export const GITHUB_ISSUES_URL = "https://github.com/YuLuowo/mnst/issues";
 
+export interface EvolutionChainEntry {
+  number: number;
+  form: string;
+}
+
 export interface MonsterItem {
   number: number;
   name: string | null;
+  jpName?: string | null;
   cdnImageUrl: string | null;
   sourceImageUrl: string | null;
+  cdnArtworkUrl?: string | null;
+  sourceArtworkUrl?: string | null;
   sourceUrl: string | null;
   element: string | null;
   battleType: string | null;
@@ -28,10 +36,39 @@ export interface MonsterItem {
   obtainMethod: string | null;
   star: number | null;
   category: string | null;
+  race?: string | null;
+  warType?: string | null;
+  luckSkill?: string | null;
+  series?: string | null;
+  cv?: string | null;
+  heroSlots?: string | null;
+  recommendedFruits?: string | null;
   info: string[];
   passives: string[];
+  gaugePassives?: string[];
   abilities: string[];
+  connectSkill?: string | null;
+  connectCondition?: string | null;
+  shotSkill?: string | null;
+  assistSkill?: string | null;
+  mainBump?: string | null;
+  mainBumpElement?: string | null;
+  mainBumpPower?: string | null;
+  subBump?: string | null;
+  subBumpElement?: string | null;
+  subBumpPower?: string | null;
+  hp?: string | null;
+  attack?: string | null;
+  speed?: string | null;
+  hp99?: string | null;
+  attack99?: string | null;
+  speed99?: string | null;
   strikeShot: string | null;
+  ssStage1?: string | null;
+  ssStage2?: string | null;
+  ssVoice?: string | null;
+  evolutionChain?: EvolutionChainEntry[];
+  detailSyncedAt?: string | null;
   lastSyncedAt: string;
   updatedAt: string;
 }
@@ -120,6 +157,40 @@ export interface ZekkyuQuestEntry {
     cdnImageUrl: string | null;
     sourceImageUrl: string | null;
   } | null;
+}
+
+export interface EndgameQuestEntry {
+  id: number;
+  series: string;
+  subGroup: string;
+  stageName: string;
+  guideUrl: string;
+  monsterNumber: number | null;
+  sourceImageUrl: string | null;
+  sortOrder: number;
+  monster: {
+    number: number;
+    name: string | null;
+    element: string | null;
+    cdnImageUrl: string | null;
+    sourceImageUrl: string | null;
+  } | null;
+}
+
+export interface GameEventItem {
+  id: number;
+  eventKey: string;
+  source: string;
+  category: string;
+  title: string;
+  description: string | null;
+  startDate: string | null;
+  endDate: string | null;
+  periodLabel: string | null;
+  year: number | null;
+  bannerUrl: string | null;
+  linkUrl: string | null;
+  sortOrder: number;
 }
 
 export interface ScrapeRunItem {
@@ -235,6 +306,42 @@ export async function fetchZekkyuQuests(): Promise<Record<string, ZekkyuQuestEnt
     return data.data;
   } catch {
     return {};
+  }
+}
+
+export async function fetchEndgameQuests(): Promise<
+  Record<string, Record<string, EndgameQuestEntry[]>>
+> {
+  try {
+    const data = await apiFetch<{
+      data: Record<string, Record<string, EndgameQuestEntry[]>>;
+    }>("/endgame-quests", 60);
+    return data.data;
+  } catch {
+    return {};
+  }
+}
+
+export async function fetchEvents(): Promise<{
+  calendarEvents: GameEventItem[];
+  collabs: GameEventItem[];
+}> {
+  try {
+    const data = await apiFetch<{
+      data: { calendarEvents: GameEventItem[]; collabs: GameEventItem[] };
+    }>("/events", 60);
+    return data.data;
+  } catch {
+    return { calendarEvents: [], collabs: [] };
+  }
+}
+
+export async function fetchLatestMonsters(limit = 12): Promise<MonsterItem[]> {
+  try {
+    const data = await apiFetch<PaginatedMonsters>(`/monsters?limit=${limit}&page=1`, 300);
+    return data.data;
+  } catch {
+    return [];
   }
 }
 

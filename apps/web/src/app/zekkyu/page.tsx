@@ -7,7 +7,7 @@ import type { Metadata } from "next";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "絕級關卡攻略一覽（黎絕・轟絕・爆絕・超絕・超絕廻）",
+  title: "怪物彈珠絕級一覽｜黎絕・轟絕・爆絕・超絕攻略總覽",
   description:
     "完整收錄《怪物彈珠》全部黎絕、轟絕、爆絕、超絕與超絕・廻絕級關卡清單，支援繁中／日文名稱與屬性快搜。",
   alternates: { canonical: `${SITE_URL}/zekkyu` },

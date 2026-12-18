@@ -27,9 +27,17 @@ export class MonstersService {
     if (query.q) {
       const asNumber = Number.parseInt(query.q, 10);
       if (Number.isFinite(asNumber) && String(asNumber) === query.q) {
-        conditions.push(or(eq(monsters.number, asNumber), ilike(monsters.name, `%${query.q}%`))!);
+        conditions.push(
+          or(
+            eq(monsters.number, asNumber),
+            ilike(monsters.name, `%${query.q}%`),
+            ilike(monsters.jpName, `%${query.q}%`),
+          )!,
+        );
       } else {
-        conditions.push(ilike(monsters.name, `%${query.q}%`));
+        conditions.push(
+          or(ilike(monsters.name, `%${query.q}%`), ilike(monsters.jpName, `%${query.q}%`))!,
+        );
       }
     }
 

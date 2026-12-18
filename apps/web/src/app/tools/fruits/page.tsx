@@ -4,7 +4,7 @@ import { buildPageOg, buildSoftwareAppJsonLd } from "@/lib/seo";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "英雄果實加擊計算機",
+  title: "怪物彈珠英雄果實計算機｜加擊疊加與重複偵測",
   description:
     "怪物彈珠 4 人隊伍英雄果實加擊計算機：自動計算同族、擊種、戰型加擊疊加總量並偵測重複無效果實。",
   alternates: { canonical: `${SITE_URL}/tools/fruits` },

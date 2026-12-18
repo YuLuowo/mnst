@@ -29,7 +29,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Discord Bot 使用教學與邀請連結",
+  title: "怪物彈珠 Discord Bot｜使用教學・指令介紹與邀請連結",
   description:
     "將 MNST 怪物彈珠 Discord Bot 邀請至你的伺服器或個人帳號：提供 /ex 周回計數器、/monster 圖鑑快查、/search 多陷阱篩選、/schedule 台服降臨排程與 /progress 個人進度查詢。",
   alternates: { canonical: `${SITE_URL}/bot` },

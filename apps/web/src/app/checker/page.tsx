@@ -6,7 +6,7 @@ import type { Metadata } from "next";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "所持角色 Box & 破界星墓制霸檢核表",
+  title: "怪物彈珠檢核表｜所持角色 Box & 破界星墓制霸進度",
   description:
     "免登入即可紀錄破界星墓與 EX 關卡通關/極運進度、建立個人所持角色 Box，並一鍵匯出進度圖卡。",
   alternates: { canonical: `${SITE_URL}/checker` },

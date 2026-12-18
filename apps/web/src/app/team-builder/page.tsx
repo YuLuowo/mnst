@@ -6,7 +6,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 export const metadata: Metadata = {
-  title: "4 人隊伍編成＆偏方分享器",
+  title: "怪物彈珠隊伍編成｜4 人作業分享與 PNG 圖卡生成",
   description:
     "自由挑選 4 隻怪物彈珠角色、填寫果實與攻略備註，免登入即可透過專屬網址或 PNG 圖卡分享通關作業。",
   alternates: { canonical: `${SITE_URL}/team-builder` },

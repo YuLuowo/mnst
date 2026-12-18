@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { toTraditional } from "../core/converter.js";
+import { parseBiliMonsterDetailWikitext } from "../sources/biligame/monster-detail.parser.js";
 import { parseMonsters } from "../sources/biligame/monster.parser.js";
 import { parseExQuests } from "../sources/gamewith/ex-quest.parser.js";
 import { parseQuestTierItems } from "../sources/gamewith/quest-tier.parser.js";
@@ -222,6 +223,58 @@ describe("parseZekkyuQuests", () => {
         sourceImageUrl: "https://img.gamewith.jp/article_tools/monst/gacha/shugo_54.jpg",
         sortOrder: 1,
       },
+    ]);
+  });
+});
+
+describe("parseBiliMonsterDetailWikitext", () => {
+  it("parses stats, bumps, connect/shot/assist skills, SS stages, CV, and evolution chain", () => {
+    const raw = `
+      {{角色形态选卡|编号=6143|形态=兽神化·改}}
+      {{角色形态选卡|编号=9621|形态=真兽神化}}
+      {{角色图鉴
+      |图鉴编号=9621
+      |种族=魔王
+      |战型=超平衡型
+      |运气技能=暴击
+      |评分=木村真悠
+      |被动技能=超反重力护罩/超反伤害壁
+      |聚能被动=反转移壁
+      |弹射技能=碰触到的敌人弱点倍率提升15%
+      |协助技能=攻击力提升10%
+      |主友情=爆绝实心弹
+      |主友情属性=光
+      |主威力=212625
+      |副友情=反射墙壁炸弹
+      |副友情属性=无
+      |副威力=115875
+      |HP=22378
+      |攻击力=35787
+      |速度=385.40
+      |SS=自强化&弱点爆出（12+8）
+      |1阶段解说=<b></b>
+      *自强化：1.2倍
+      |2阶段解说=*自强化：1.5倍
+      |角色日文名=ネクロマンス・ジュリエット
+      |推荐果实=加击
+      |所属系列=恶魔歌剧
+      }}
+    `;
+    const list = parseBiliMonsterDetailWikitext(raw);
+    expect(list).toHaveLength(1);
+    const d = list[0]!;
+    expect(d.number).toBe(9621);
+    expect(d.jpName).toBe("ネクロマンス・ジュリエット");
+    expect(d.cv).toBe("木村真悠");
+    expect(d.warType).toBe("超平衡型");
+    expect(d.gaugePassives).toEqual(["反移轉壁"]);
+    expect(d.mainBump).toBe("爆絕實心彈");
+    expect(d.mainBumpPower).toBe("212625");
+    expect(d.shotSkill).toContain("弱點倍率");
+    expect(d.ssStage1).toBe("• 自強化：1.2倍");
+    expect(d.evolutionChain).toEqual([
+      { number: 6143, form: "獸神化·改" },
+      { number: 9621, form: "真獸神化" },
     ]);
   });
 });

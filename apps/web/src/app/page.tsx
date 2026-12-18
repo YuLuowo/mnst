@@ -70,7 +70,7 @@ export default async function HomePage() {
           <BlurFade delay={0.25}>
             <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
               <div className="rounded-xl border border-zinc-200 bg-white/90 p-4">
-                <p className="text-xs text-zinc-500">收錄怪物圖鑑</p>
+                <p className="text-xs text-zinc-500">收錄怪物彈珠圖鑑</p>
                 <p className="mt-1 text-2xl font-bold text-zinc-950">
                   <NumberTicker value={monsterCount} />
                 </p>

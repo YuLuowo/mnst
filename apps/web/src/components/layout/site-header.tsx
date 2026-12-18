@@ -17,6 +17,7 @@ import {
   CalendarClock,
   CheckSquare,
   Flame,
+  Gift,
   Home,
   Menu,
   Sparkles,
@@ -31,8 +32,8 @@ import { useState } from "react";
 const DATA_LINKS = [
   {
     href: "/monsters",
-    title: "怪物圖鑑與多陷阱篩選",
-    description: "收錄 4,300+ 隻繁中圖鑑，支援屬性、星等、擊種與多陷阱交集反查。",
+    title: "怪物彈珠圖鑑與多陷阱篩選",
+    description: "收錄 4,300+ 隻繁中圖鑑、立繪與數值，支援多陷阱交集與日文名稱反查。",
     icon: BookOpen,
   },
   {
@@ -49,9 +50,15 @@ const DATA_LINKS = [
   },
   {
     href: "/quests",
-    title: "破界星墓 & EX 關卡一覽",
-    description: "整理最新破界星墓組別關卡，以及天魔、禁忌、超爆絕 EX 角色列表。",
+    title: "高難度關卡總覽",
+    description: "整理破界星墓、天魔的孤城、禁忌之獄、未開、霸者之塔與 EX 關卡。",
     icon: Flame,
+  },
+  {
+    href: "/events",
+    title: "聯動與活動一覽",
+    description: "收錄歷代聯動合作作品與近期轉蛋、降臨、解禁活動日曆。",
+    icon: Gift,
   },
 ] as const;
 

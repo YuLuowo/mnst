@@ -22,7 +22,7 @@ export async function SiteFooter() {
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <Link href="/monsters" className="hover:text-zinc-950">
-            圖鑑篩選
+            怪物彈珠圖鑑
           </Link>
           <Link href="/schedules" className="hover:text-zinc-950">
             降臨排程
@@ -31,7 +31,10 @@ export async function SiteFooter() {
             絕級一覽
           </Link>
           <Link href="/quests" className="hover:text-zinc-950">
-            破界星墓 / EX
+            高難度總覽
+          </Link>
+          <Link href="/events" className="hover:text-zinc-950">
+            聯動與活動
           </Link>
           <Link href="/bot" className="font-medium text-zinc-700 hover:text-zinc-950">
             Discord Bot

@@ -56,6 +56,10 @@ export class R2Storage {
     return this.buildKey(`monsters/${number}.webp`);
   }
 
+  monsterArtworkKey(number: number): string {
+    return this.buildKey(`artworks/${number}.webp`);
+  }
+
   questImageKey(questId: number): string {
     return this.buildKey(`quests/${questId}.webp`);
   }

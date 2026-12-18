@@ -3,6 +3,10 @@ import { DatabaseModule } from "./database/database.module.js";
 import { AuthController } from "./modules/auth/auth.controller.js";
 import { AuthGuard } from "./modules/auth/auth.guard.js";
 import { AuthService } from "./modules/auth/auth.service.js";
+import { EndgameQuestsController } from "./modules/endgame-quests/endgame-quests.controller.js";
+import { EndgameQuestsService } from "./modules/endgame-quests/endgame-quests.service.js";
+import { EventsController } from "./modules/events/events.controller.js";
+import { EventsService } from "./modules/events/events.service.js";
 import { ExQuestsController } from "./modules/ex-quests/ex-quests.controller.js";
 import { ExQuestsService } from "./modules/ex-quests/ex-quests.service.js";
 import { MonstersController } from "./modules/monsters/monsters.controller.js";
@@ -27,6 +31,8 @@ import { ZekkyuQuestsService } from "./modules/zekkyu-quests/zekkyu-quests.servi
     ExQuestsController,
     QuestTiersController,
     ZekkyuQuestsController,
+    EndgameQuestsController,
+    EventsController,
     SystemController,
   ],
   providers: [
@@ -38,6 +44,8 @@ import { ZekkyuQuestsService } from "./modules/zekkyu-quests/zekkyu-quests.servi
     ExQuestsService,
     QuestTiersService,
     ZekkyuQuestsService,
+    EndgameQuestsService,
+    EventsService,
   ],
 })
 export class AppModule {}
