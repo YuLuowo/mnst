@@ -33,7 +33,7 @@ const DATA_LINKS = [
   {
     href: "/monsters",
     title: "怪物彈珠圖鑑與多陷阱篩選",
-    description: "收錄 4,300+ 隻繁中圖鑑、立繪與數值，支援多陷阱交集與日文名稱反查。",
+    description: "收錄 9,300+ 隻全形態繁中圖鑑、立繪與數值，支援多陷阱交集與日文名稱反查。",
     icon: BookOpen,
   },
   {

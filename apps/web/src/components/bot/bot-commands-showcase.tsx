@@ -75,7 +75,7 @@ const COMMANDS: CommandDoc[] = [
     command: "/monster",
     title: "單一怪物圖鑑快查",
     badge: "免登入即用",
-    syncNote: "即時查詢 4,300+ 隻繁中圖鑑",
+    syncNote: "即時查詢 9,300+ 隻全形態繁中圖鑑",
     summary:
       "輸入繁中名稱關鍵字或圖鑑編號，立即在 Discord 顯示角色頭像、屬性、擊種、進化型態、對應陷阱、被動技能、Strike Shot 與網頁連結。",
     example: "/monster query: 9592",

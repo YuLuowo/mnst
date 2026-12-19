@@ -53,7 +53,7 @@ const QUICK_STEPS = [
     step: "02",
     title: "在聊天室輸入 / 立即查詢資料",
     description:
-      "免登入即可直接使用 /monster、/search、/schedule 查詢 4,300+ 繁中圖鑑、多陷阱適正角與台服時間絕級降臨倒數。",
+      "免登入即可直接使用 /monster、/search、/schedule 查詢 9,300+ 全形態繁中圖鑑、多陷阱適正角與台服時間絕級降臨倒數。",
   },
   {
     step: "03",

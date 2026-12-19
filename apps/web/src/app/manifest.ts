@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "MNST — 怪物彈珠繁中圖鑑與攻略工具平台",
     short_name: "MNST",
     description:
-      "專為繁體中文玩家打造的《怪物彈珠》資料查詢與工具平台：4,300+ 怪物彈珠圖鑑、多陷阱篩選、台灣時間降臨排程、破界星墓與 EX 周回計數器。",
+      "專為繁體中文玩家打造的《怪物彈珠》資料查詢與工具平台：9,300+ 全形態怪物彈珠圖鑑、多陷阱篩選、台灣時間降臨排程、破界星墓與 EX 周回計數器。",
     start_url: "/",
     display: "standalone",
     background_color: "#ffffff",
