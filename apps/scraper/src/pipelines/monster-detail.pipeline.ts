@@ -1,6 +1,6 @@
 import { computeContentHash } from "@mnst/core";
 import { eq, monsters, sql } from "@mnst/db";
-import { fetchText } from "../core/http.js";
+import { fetchText, mapWithConcurrency } from "../core/http.js";
 import { type ScraperPipeline, logInfo } from "../core/pipeline.js";
 import {
   type ParsedMonsterDetail,
@@ -217,32 +217,37 @@ export const monsterDetailPipeline: ScraperPipeline = {
 
     const detailMap = new Map<number, { detail: ParsedMonsterDetail; pageTitle: string }>();
     const titleBatches = chunkArray(limitedTitles, 25);
+    let completedWikitext = 0;
 
-    for (let i = 0; i < titleBatches.length; i++) {
-      const batchTitles = titleBatches[i]!;
-      try {
-        const pages = await fetchWikitextBatch(batchTitles);
-        for (const [pageTitle, content] of pages.entries()) {
-          const parsedList = parseBiliMonsterDetailWikitext(content);
-          for (const d of parsedList) {
-            // 全形態收錄（不再過濾掉進化前/進化/神化等未在列表頁出現的編號）
-            detailMap.set(d.number, { detail: d, pageTitle });
+    await mapWithConcurrency(
+      titleBatches,
+      4,
+      async (batchTitles, i) => {
+        try {
+          const pages = await fetchWikitextBatch(batchTitles);
+          for (const [pageTitle, content] of pages.entries()) {
+            const parsedList = parseBiliMonsterDetailWikitext(content);
+            for (const d of parsedList) {
+              // 全形態收錄（不再過濾掉進化前/進化/神化等未在列表頁出現的編號）
+              detailMap.set(d.number, { detail: d, pageTitle });
+            }
           }
+        } catch (err) {
+          console.error(
+            `[monster-detail] Wikitext 批次 ${i + 1}/${titleBatches.length} 失敗:`,
+            err instanceof Error ? err.message : String(err),
+          );
         }
-      } catch (err) {
-        console.error(
-          `[monster-detail] Wikitext 批次 ${i + 1}/${titleBatches.length} 失敗:`,
-          err instanceof Error ? err.message : String(err),
-        );
-      }
-      if ((i + 1) % 25 === 0 || i + 1 === titleBatches.length) {
-        logInfo(
-          "monster-detail",
-          `已完成 Wikitext 批次 ${i + 1}/${titleBatches.length}，累計解析 ${detailMap.size} 個角色形態`,
-        );
-      }
-      await sleep(100);
-    }
+        completedWikitext++;
+        if (completedWikitext % 30 === 0 || completedWikitext === titleBatches.length) {
+          logInfo(
+            "monster-detail",
+            `已完成 Wikitext 批次 ${completedWikitext}/${titleBatches.length}，累計解析 ${detailMap.size} 個角色形態`,
+          );
+        }
+      },
+      40,
+    );
 
     // 僅針對缺少 sourceImageUrl / sourceArtworkUrl 的編號批次查詢 MediaWiki imageinfo
     const filesToFetch: string[] = [];
@@ -259,21 +264,27 @@ export const monsterDetailPipeline: ScraperPipeline = {
         "monster-detail",
         `待查詢 ${filesToFetch.length} 筆缺少的頭像/立繪 URL（共 ${fileBatches.length} 批次）`,
       );
-      for (let i = 0; i < fileBatches.length; i++) {
-        try {
-          const urls = await fetchFileUrlsBatch(fileBatches[i]!);
-          for (const [k, v] of urls.entries()) fileUrlMap.set(k, v);
-        } catch (err) {
-          console.error(
-            `[monster-detail] 圖片 URL 批次 ${i + 1}/${fileBatches.length} 失敗:`,
-            err instanceof Error ? err.message : String(err),
-          );
-        }
-        if ((i + 1) % 40 === 0 || i + 1 === fileBatches.length) {
-          logInfo("monster-detail", `圖片 URL 進度 ${i + 1}/${fileBatches.length}`);
-        }
-        await sleep(70);
-      }
+      let completedFiles = 0;
+      await mapWithConcurrency(
+        fileBatches,
+        4,
+        async (batchFiles, i) => {
+          try {
+            const urls = await fetchFileUrlsBatch(batchFiles);
+            for (const [k, v] of urls.entries()) fileUrlMap.set(k, v);
+          } catch (err) {
+            console.error(
+              `[monster-detail] 圖片 URL 批次 ${i + 1}/${fileBatches.length} 失敗:`,
+              err instanceof Error ? err.message : String(err),
+            );
+          }
+          completedFiles++;
+          if (completedFiles % 40 === 0 || completedFiles === fileBatches.length) {
+            logInfo("monster-detail", `圖片 URL 進度 ${completedFiles}/${fileBatches.length}`);
+          }
+        },
+        30,
+      );
     }
 
     // 批次 Bulk Upsert（每次 150 筆，全量 ~9,000+ 筆僅需幾秒鐘）
