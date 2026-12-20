@@ -28,11 +28,20 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
-const STARS = ["6", "5", "4"] as const;
+const STARS = ["6", "5", "4", "3", "2", "1"] as const;
 const BATTLE_TYPES = ["反射", "貫通"] as const;
-const EVOLUTIONS = ["真獸神化", "獸神化改", "獸神化", "神化", "進化"] as const;
+const EVOLUTIONS = [
+  "真獸神化",
+  "獸神化·改",
+  "獸神化",
+  "神化",
+  "進化",
+  "進化前",
+  "獸神化前",
+  "真獸神化前",
+] as const;
 
 export function MonsterSearchClient() {
   const router = useRouter();
@@ -54,33 +63,63 @@ export function MonsterSearchClient() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<PaginatedMonsters | null>(null);
+  const requestIdRef = useRef(0);
 
   const runSearch = useCallback(async (params: MonsterSearchParams) => {
+    const reqId = ++requestIdRef.current;
     setLoading(true);
     setError(null);
     setHasSearched(true);
     try {
       const data = await fetchMonsters({ ...params, limit: 24 });
+      if (reqId !== requestIdRef.current) return;
       setResult(data);
     } catch (err) {
+      if (reqId !== requestIdRef.current) return;
       setError(err instanceof Error ? err.message : "查詢發生錯誤，請稍後再試");
     } finally {
-      setLoading(false);
+      if (reqId === requestIdRef.current) {
+        setLoading(false);
+      }
     }
   }, []);
 
-  // 只有在網址已帶入 searched=1（例如從首頁搜尋、詳情頁跳轉或分享連結）才自動執行查詢
+  // 同步網址參數與表單狀態；只有在網址帶入 searched=1 時才自動執行查詢
   useEffect(() => {
-    if (searchParams.get("searched") !== "1") return;
+    const nextQ = searchParams.get("q") ?? "";
+    const nextElement = searchParams.get("element") ?? "";
+    const nextStar = searchParams.get("star") ?? "";
+    const nextBattleType = searchParams.get("battleType") ?? "";
+    const nextEvolution = searchParams.get("evolution") ?? "";
     const rawAbilities = searchParams.get("abilities");
+    const nextAbilities = rawAbilities ? rawAbilities.split(",").filter(Boolean) : [];
+    const nextOwnedOnly = searchParams.get("ownedOnly") === "1";
+
+    setQ(nextQ);
+    setElement(nextElement);
+    setStar(nextStar);
+    setBattleType(nextBattleType);
+    setEvolution(nextEvolution);
+    setSelectedAbilities(nextAbilities);
+    setOwnedOnly(nextOwnedOnly);
+
+    if (searchParams.get("searched") !== "1") {
+      requestIdRef.current += 1;
+      setHasSearched(false);
+      setLoading(false);
+      setResult(null);
+      setError(null);
+      return;
+    }
+
     const pageNum = Number.parseInt(searchParams.get("page") ?? "1", 10);
     const params: MonsterSearchParams = {
-      q: searchParams.get("q") ?? undefined,
-      element: searchParams.get("element") ?? undefined,
-      star: searchParams.get("star") ?? undefined,
-      battleType: searchParams.get("battleType") ?? undefined,
-      evolution: searchParams.get("evolution") ?? undefined,
-      abilities: rawAbilities ? rawAbilities.split(",").filter(Boolean) : undefined,
+      q: nextQ || undefined,
+      element: nextElement || undefined,
+      star: nextStar || undefined,
+      battleType: nextBattleType || undefined,
+      evolution: nextEvolution || undefined,
+      abilities: nextAbilities.length > 0 ? nextAbilities : undefined,
       page: Number.isFinite(pageNum) && pageNum > 0 ? pageNum : 1,
     };
     void runSearch(params);
@@ -103,7 +142,8 @@ export function MonsterSearchClient() {
       page,
     };
     const qs = buildMonsterQueryString(params);
-    router.push(`/monsters?searched=1${qs ? `&${qs}` : ""}`, { scroll: false });
+    const ownedParam = ownedOnly ? "&ownedOnly=1" : "";
+    router.push(`/monsters?searched=1${qs ? `&${qs}` : ""}${ownedParam}`, { scroll: false });
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -112,13 +152,16 @@ export function MonsterSearchClient() {
   };
 
   const handleReset = () => {
+    requestIdRef.current += 1;
     setQ("");
     setElement("");
     setStar("");
     setBattleType("");
     setEvolution("");
     setSelectedAbilities([]);
+    setOwnedOnly(false);
     setHasSearched(false);
+    setLoading(false);
     setResult(null);
     setError(null);
     router.push("/monsters", { scroll: false });
@@ -166,6 +209,7 @@ export function MonsterSearchClient() {
                       key={el}
                       type="button"
                       onClick={() => setElement((prev) => (prev === el ? "" : el))}
+                      aria-pressed={element === el}
                       className={cn(
                         "rounded-md border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer",
                         element === el
@@ -187,6 +231,7 @@ export function MonsterSearchClient() {
                       key={s}
                       type="button"
                       onClick={() => setStar((prev) => (prev === s ? "" : s))}
+                      aria-pressed={star === s}
                       className={cn(
                         "rounded-md border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer",
                         star === s
@@ -208,6 +253,7 @@ export function MonsterSearchClient() {
                       key={bt}
                       type="button"
                       onClick={() => setBattleType((prev) => (prev === bt ? "" : bt))}
+                      aria-pressed={battleType === bt}
                       className={cn(
                         "rounded-md border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer",
                         battleType === bt
@@ -231,6 +277,7 @@ export function MonsterSearchClient() {
                     key={ev}
                     type="button"
                     onClick={() => setEvolution((prev) => (prev === ev ? "" : ev))}
+                    aria-pressed={evolution === ev}
                     className={cn(
                       "rounded-md border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer",
                       evolution === ev

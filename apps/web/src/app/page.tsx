@@ -14,7 +14,10 @@ import {
   CalendarClock,
   CheckSquare,
   Flame,
+  Gift,
   SlidersHorizontal,
+  Sparkles,
+  Swords,
   Users,
 } from "lucide-react";
 import Link from "next/link";
@@ -24,9 +27,9 @@ export const revalidate = 60;
 export default async function HomePage() {
   const [monsterCount, schedules, exQuests, questTiers] = await Promise.all([
     fetchMonsterCount(),
-    fetchSchedules("upcoming", 12),
-    fetchExQuests(),
-    fetchQuestTiers(),
+    fetchSchedules("upcoming", 50).catch(() => []),
+    fetchExQuests().catch(() => ({})),
+    fetchQuestTiers().catch(() => ({})),
   ]);
 
   const now = Date.now();
@@ -45,7 +48,7 @@ export default async function HomePage() {
         <div className="relative mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
           <BlurFade delay={0.05}>
             <Badge variant="outline" className="mb-4 bg-white px-2.5 py-1 text-xs text-zinc-600">
-              怪物彈珠繁體中文工具站
+              怪物彈珠圖鑑與攻略工具站
             </Badge>
           </BlurFade>
 
@@ -57,7 +60,7 @@ export default async function HomePage() {
 
           <BlurFade delay={0.15}>
             <p className="mt-4 max-w-2xl text-sm leading-relaxed text-zinc-600 sm:text-base">
-              整合繁體中文圖鑑篩選、台灣時間即時降臨排程、破界星墓與 EX
+              整合怪物彈珠圖鑑篩選、台灣時間即時降臨排程、破界星墓與 EX
               關卡資訊，快速查詢攻略所需的一切資料。
             </p>
           </BlurFade>
@@ -107,7 +110,7 @@ export default async function HomePage() {
             </h2>
           </div>
           <Button asChild variant="outline" size="sm">
-            <Link href="/schedules">
+            <Link href="/schedules" className="block min-w-0">
               查看全部排程
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
@@ -129,7 +132,11 @@ export default async function HomePage() {
                   item.monster?.sourceImageUrl ?? item.sourceImageUrl,
                 );
                 return (
-                  <Link key={item.id} href={`/monsters/${item.monsterNumber}`}>
+                  <Link
+                    key={item.id}
+                    href={`/monsters/${item.monsterNumber}`}
+                    className="block min-w-0"
+                  >
                     <SpotlightCard className="border-zinc-950 p-4">
                       <div className="flex items-center gap-3.5">
                         <MonsterAvatar
@@ -178,7 +185,11 @@ export default async function HomePage() {
                   item.monster?.sourceImageUrl ?? item.sourceImageUrl,
                 );
                 return (
-                  <Link key={item.id} href={`/monsters/${item.monsterNumber}`}>
+                  <Link
+                    key={item.id}
+                    href={`/monsters/${item.monsterNumber}`}
+                    className="block min-w-0"
+                  >
                     <SpotlightCard className="p-4">
                       <div className="flex items-center gap-3.5">
                         <MonsterAvatar
@@ -219,7 +230,7 @@ export default async function HomePage() {
       <section className="border-t border-zinc-200 bg-zinc-50/50">
         <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
           <div className="grid gap-4 md:grid-cols-3">
-            <Link href="/monsters">
+            <Link href="/monsters" className="block min-w-0">
               <SpotlightCard className="h-full p-6">
                 <SlidersHorizontal className="h-5 w-5 text-zinc-950" />
                 <h3 className="mt-4 font-semibold text-zinc-950">多陷阱交集篩選</h3>
@@ -229,7 +240,7 @@ export default async function HomePage() {
               </SpotlightCard>
             </Link>
 
-            <Link href="/schedules">
+            <Link href="/schedules" className="block min-w-0">
               <SpotlightCard className="h-full p-6">
                 <CalendarClock className="h-5 w-5 text-zinc-950" />
                 <h3 className="mt-4 font-semibold text-zinc-950">台灣時間降臨行事曆</h3>
@@ -239,7 +250,7 @@ export default async function HomePage() {
               </SpotlightCard>
             </Link>
 
-            <Link href="/quests">
+            <Link href="/quests" className="block min-w-0">
               <SpotlightCard className="h-full p-6">
                 <Flame className="h-5 w-5 text-zinc-950" />
                 <h3 className="mt-4 font-semibold text-zinc-950">破界星墓 & EX 關卡</h3>
@@ -249,7 +260,7 @@ export default async function HomePage() {
               </SpotlightCard>
             </Link>
 
-            <Link href="/checker">
+            <Link href="/checker" className="block min-w-0">
               <SpotlightCard className="h-full p-6">
                 <CheckSquare className="h-5 w-5 text-zinc-950" />
                 <h3 className="mt-4 font-semibold text-zinc-950">所持 Box & 制霸檢核表</h3>
@@ -259,7 +270,7 @@ export default async function HomePage() {
               </SpotlightCard>
             </Link>
 
-            <Link href="/team-builder">
+            <Link href="/team-builder" className="block min-w-0">
               <SpotlightCard className="h-full p-6">
                 <Users className="h-5 w-5 text-zinc-950" />
                 <h3 className="mt-4 font-semibold text-zinc-950">隊伍編成與作業分享</h3>
@@ -269,7 +280,37 @@ export default async function HomePage() {
               </SpotlightCard>
             </Link>
 
-            <Link href="/tools/fruits">
+            <Link href="/tools/ex-counter" className="block min-w-0">
+              <SpotlightCard className="h-full p-6">
+                <Sparkles className="h-5 w-5 text-zinc-950" />
+                <h3 className="mt-4 font-semibold text-zinc-950">EX 周回計數器</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-zinc-500">
+                  追蹤總場數、連續未出場數、出現率與至寶／結算加倍，自動繪製間隔長條圖並匯出 PNG。
+                </p>
+              </SpotlightCard>
+            </Link>
+
+            <Link href="/zekkyu" className="block min-w-0">
+              <SpotlightCard className="h-full p-6">
+                <Swords className="h-5 w-5 text-zinc-950" />
+                <h3 className="mt-4 font-semibold text-zinc-950">絕級關卡一覽</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-zinc-500">
+                  彙整黎絕、轟絕、爆絕、超絕與超絕・廻全部關卡，支援依難度、屬性與關鍵字快速篩選。
+                </p>
+              </SpotlightCard>
+            </Link>
+
+            <Link href="/events" className="block min-w-0">
+              <SpotlightCard className="h-full p-6">
+                <Gift className="h-5 w-5 text-zinc-950" />
+                <h3 className="mt-4 font-semibold text-zinc-950">聯動與活動一覽</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-zinc-500">
+                  收錄歷代聯動合作作品與近期轉蛋、降臨、解禁活動日曆，依年份與分類快速回顧。
+                </p>
+              </SpotlightCard>
+            </Link>
+
+            <Link href="/tools/fruits" className="block min-w-0">
               <SpotlightCard className="h-full p-6">
                 <Calculator className="h-5 w-5 text-zinc-950" />
                 <h3 className="mt-4 font-semibold text-zinc-950">英雄果實加擊計算機</h3>

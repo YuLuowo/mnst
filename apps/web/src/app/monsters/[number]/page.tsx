@@ -46,6 +46,15 @@ const ELEMENT_BG_GLOW: Record<string, string> = {
   闇: "from-purple-50/90 via-white to-white",
 };
 
+function withUniqueKeys(items: string[]): Array<{ key: string; label: string }> {
+  const counts = new Map<string, number>();
+  return items.map((label) => {
+    const seen = (counts.get(label) ?? 0) + 1;
+    counts.set(label, seen);
+    return { key: seen === 1 ? label : `${label}#${seen}`, label };
+  });
+}
+
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { number: rawNumber } = await params;
   const num = Number.parseInt(rawNumber, 10);
@@ -179,7 +188,7 @@ export default async function MonsterDetailPage({ params }: PageProps) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
 
-      <div className="mb-6 flex items-center justify-between gap-4">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-2 sm:gap-4">
         <Button asChild variant="ghost" size="sm" className="-ml-2 text-zinc-600">
           <Link href="/monsters">
             <ArrowLeft className="h-4 w-4" />
@@ -443,12 +452,12 @@ export default async function MonsterDetailPage({ params }: PageProps) {
                 <p className="text-sm text-zinc-500">無被動技能資料</p>
               ) : (
                 <ul className="flex flex-wrap gap-1.5">
-                  {monster.passives.map((passive) => (
+                  {withUniqueKeys(monster.passives).map(({ key, label }) => (
                     <li
-                      key={passive}
+                      key={key}
                       className="rounded-md border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-xs text-zinc-800"
                     >
-                      {passive}
+                      {label}
                     </li>
                   ))}
                 </ul>
@@ -459,12 +468,12 @@ export default async function MonsterDetailPage({ params }: PageProps) {
               <div className="border-t border-zinc-100 pt-3">
                 <p className="mb-1.5 text-[11px] font-semibold text-zinc-400">聚能被動</p>
                 <ul className="flex flex-wrap gap-1.5">
-                  {gaugePassives.map((gp) => (
+                  {withUniqueKeys(gaugePassives).map(({ key, label }) => (
                     <li
-                      key={gp}
+                      key={key}
                       className="rounded-md border border-amber-200 bg-amber-50/70 px-2.5 py-1 text-xs font-medium text-amber-900"
                     >
-                      {gp}
+                      {label}
                     </li>
                   ))}
                 </ul>
@@ -645,7 +654,7 @@ export default async function MonsterDetailPage({ params }: PageProps) {
                 {monster.upcomingSchedules.map((s) => (
                   <div
                     key={s.id}
-                    className="flex items-center justify-between rounded-lg border border-zinc-100 bg-zinc-50 px-3 py-2"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-zinc-100 bg-zinc-50 px-3 py-2"
                   >
                     <span className="font-medium text-zinc-900">{s.difficulty || "絕級"}</span>
                     <span className="font-mono text-zinc-600">

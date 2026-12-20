@@ -30,11 +30,17 @@ function DiscordIcon({ className }: { className?: string }) {
 export function UserMenu() {
   const { user, loading, syncing, loginWithDiscord, logout } = useAuth();
   const [open, setOpen] = useState(false);
+  const [avatarFailed, setAvatarFailed] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reset fallback when avatar URL changes
+  useEffect(() => {
+    setAvatarFailed(false);
+  }, [user?.image]);
 
   useEffect(() => {
     if (!open) return;
-    const handlePointerDown = (event: MouseEvent) => {
+    const handlePointerDown = (event: PointerEvent) => {
       if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
         setOpen(false);
       }
@@ -42,10 +48,10 @@ export function UserMenu() {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") setOpen(false);
     };
-    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("pointerdown", handlePointerDown);
     document.addEventListener("keydown", handleKeyDown);
     return () => {
-      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("pointerdown", handlePointerDown);
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, [open]);
@@ -90,8 +96,13 @@ export function UserMenu() {
           open ? "ring-zinc-900" : "ring-zinc-200 hover:ring-zinc-400",
         )}
       >
-        {user.image ? (
-          <img src={user.image} alt={displayName} className="h-9 w-9 rounded-full object-cover" />
+        {user.image && !avatarFailed ? (
+          <img
+            src={user.image}
+            alt={displayName}
+            onError={() => setAvatarFailed(true)}
+            className="h-9 w-9 rounded-full object-cover"
+          />
         ) : (
           <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-zinc-900 text-xs font-semibold text-white">
             {initial}
@@ -113,10 +124,11 @@ export function UserMenu() {
         >
           {/* User Identity Header */}
           <div className="flex items-center gap-3 rounded-xl px-3 py-2.5">
-            {user.image ? (
+            {user.image && !avatarFailed ? (
               <img
                 src={user.image}
                 alt={displayName}
+                onError={() => setAvatarFailed(true)}
                 className="h-10 w-10 shrink-0 rounded-full object-cover ring-1 ring-zinc-200"
               />
             ) : (

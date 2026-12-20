@@ -359,6 +359,6 @@ export async function fetchMonsterCount(): Promise<number> {
     const data = await apiFetch<PaginatedMonsters>("/monsters?limit=1", 300);
     return data.pagination.total;
   } catch {
-    return 4367;
+    return 9312;
   }
 }

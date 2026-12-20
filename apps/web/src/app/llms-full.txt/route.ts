@@ -21,7 +21,7 @@ export async function GET() {
   ]);
 
   const lines: string[] = [
-    "# MNST — 怪物彈珠繁體中文資料平台完整知識索引 (llms-full.txt)",
+    "# MNST — 怪物彈珠圖鑑與繁體中文資料平台完整知識索引 (llms-full.txt)",
     "",
     `> 網站首頁：${SITE_URL}`,
     `> 精簡索引：${SITE_URL}/llms.txt`,

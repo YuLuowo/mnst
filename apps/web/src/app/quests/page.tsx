@@ -26,8 +26,8 @@ export const metadata: Metadata = {
 
 export default async function QuestsPage() {
   const [questTiers, exQuests, endgameQuests] = await Promise.all([
-    fetchQuestTiers(),
-    fetchExQuests(),
+    fetchQuestTiers().catch(() => ({})),
+    fetchExQuests().catch(() => ({})),
     fetchEndgameQuests(),
   ]);
   const tierEntries = Object.entries(questTiers);
@@ -72,98 +72,120 @@ export default async function QuestsPage() {
         </TabsList>
 
         <TabsContent value="star-tomb" className="space-y-8 pt-2">
-          {tierEntries.map(([tier, items]) => (
-            <section key={tier}>
-              <div className="mb-3 flex items-center gap-2">
-                <h2 className="text-lg font-bold text-zinc-950">{tier}</h2>
-                <Badge variant="outline">{items.length} 關</Badge>
-              </div>
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {items.map((item) => {
-                  const img = resolveMonsterImage(
-                    item.monster.cdnImageUrl,
-                    item.monster.sourceImageUrl,
-                  );
-                  return (
-                    <Link key={item.id} href={`/monsters/${item.monsterNumber}`}>
-                      <SpotlightCard className="p-4">
-                        <div className="flex items-center gap-3.5">
-                          <MonsterAvatar
-                            src={img}
-                            alt={item.monster.name ?? `No.${item.monsterNumber}`}
-                            size="md"
-                          />
-                          <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-1.5">
-                              <Badge variant="secondary" className="text-[10px]">
-                                第 {item.slotOrder} 關
-                              </Badge>
-                              {item.monster.element ? (
-                                <Badge variant="outline" className="text-[10px]">
-                                  {item.monster.element}
+          {tierEntries.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-zinc-200 p-12 text-center text-sm text-zinc-500">
+              目前尚無破界星墓關卡資料，請稍後重新整理。
+            </div>
+          ) : (
+            tierEntries.map(([tier, items]) => (
+              <section key={tier}>
+                <div className="mb-3 flex items-center gap-2">
+                  <h2 className="text-lg font-bold text-zinc-950">{tier}</h2>
+                  <Badge variant="outline">{items.length} 關</Badge>
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {items.map((item) => {
+                    const img = resolveMonsterImage(
+                      item.monster.cdnImageUrl,
+                      item.monster.sourceImageUrl,
+                    );
+                    return (
+                      <Link
+                        key={item.id}
+                        href={`/monsters/${item.monsterNumber}`}
+                        className="block min-w-0"
+                      >
+                        <SpotlightCard className="p-4">
+                          <div className="flex items-center gap-3.5">
+                            <MonsterAvatar
+                              src={img}
+                              alt={item.monster.name ?? `No.${item.monsterNumber}`}
+                              size="md"
+                            />
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center gap-1.5">
+                                <Badge variant="secondary" className="text-[10px]">
+                                  第 {item.slotOrder} 關
                                 </Badge>
-                              ) : null}
+                                {item.monster.element ? (
+                                  <Badge variant="outline" className="text-[10px]">
+                                    {item.monster.element}
+                                  </Badge>
+                                ) : null}
+                              </div>
+                              <p className="mt-1 truncate font-semibold text-zinc-950">
+                                {item.monster.name ?? `No.${item.monsterNumber}`}
+                              </p>
+                              <p className="font-mono text-xs text-zinc-400">
+                                #{item.monsterNumber}
+                              </p>
                             </div>
-                            <p className="mt-1 truncate font-semibold text-zinc-950">
-                              {item.monster.name ?? `No.${item.monsterNumber}`}
-                            </p>
-                            <p className="font-mono text-xs text-zinc-400">#{item.monsterNumber}</p>
                           </div>
-                        </div>
-                      </SpotlightCard>
-                    </Link>
-                  );
-                })}
-              </div>
-            </section>
-          ))}
+                        </SpotlightCard>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </section>
+            ))
+          )}
         </TabsContent>
 
         <TabsContent value="ex" className="space-y-8 pt-2">
-          {exEntries.map(([category, items]) => (
-            <section key={category}>
-              <div className="mb-3 flex items-center gap-2">
-                <h2 className="text-lg font-bold text-zinc-950">{category} EX</h2>
-                <Badge variant="outline">{items.length} 隻</Badge>
-              </div>
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {items.map((item) => {
-                  const img = resolveMonsterImage(
-                    item.monster.cdnImageUrl,
-                    item.monster.sourceImageUrl,
-                  );
-                  return (
-                    <Link key={item.id} href={`/monsters/${item.monsterNumber}`}>
-                      <SpotlightCard className="p-4">
-                        <div className="flex items-center gap-3.5">
-                          <MonsterAvatar
-                            src={img}
-                            alt={item.monster.name ?? `No.${item.monsterNumber}`}
-                            size="md"
-                          />
-                          <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-1.5">
-                              {item.monster.element ? (
-                                <Badge variant="outline" className="text-[10px]">
-                                  {item.monster.element}
-                                </Badge>
-                              ) : null}
-                              <span className="font-mono text-[11px] text-zinc-400">
-                                #{item.monsterNumber}
-                              </span>
+          {exEntries.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-zinc-200 p-12 text-center text-sm text-zinc-500">
+              目前尚無 EX 關卡資料，請稍後重新整理。
+            </div>
+          ) : (
+            exEntries.map(([category, items]) => (
+              <section key={category}>
+                <div className="mb-3 flex items-center gap-2">
+                  <h2 className="text-lg font-bold text-zinc-950">{category} EX</h2>
+                  <Badge variant="outline">{items.length} 隻</Badge>
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {items.map((item) => {
+                    const img = resolveMonsterImage(
+                      item.monster.cdnImageUrl,
+                      item.monster.sourceImageUrl,
+                    );
+                    return (
+                      <Link
+                        key={item.id}
+                        href={`/monsters/${item.monsterNumber}`}
+                        className="block min-w-0"
+                      >
+                        <SpotlightCard className="p-4">
+                          <div className="flex items-center gap-3.5">
+                            <MonsterAvatar
+                              src={img}
+                              alt={item.monster.name ?? `No.${item.monsterNumber}`}
+                              size="md"
+                            />
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center gap-1.5">
+                                {item.monster.element ? (
+                                  <Badge variant="outline" className="text-[10px]">
+                                    {item.monster.element}
+                                  </Badge>
+                                ) : null}
+                                <span className="font-mono text-[11px] text-zinc-400">
+                                  #{item.monsterNumber}
+                                </span>
+                              </div>
+                              <p className="mt-1 truncate font-semibold text-zinc-950">
+                                {item.monster.name ?? `No.${item.monsterNumber}`}
+                              </p>
                             </div>
-                            <p className="mt-1 truncate font-semibold text-zinc-950">
-                              {item.monster.name ?? `No.${item.monsterNumber}`}
-                            </p>
                           </div>
-                        </div>
-                      </SpotlightCard>
-                    </Link>
-                  );
-                })}
-              </div>
-            </section>
-          ))}
+                        </SpotlightCard>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </section>
+            ))
+          )}
         </TabsContent>
 
         {endgameEntries.map(([series, groups]) => (

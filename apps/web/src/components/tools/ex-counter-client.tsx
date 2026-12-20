@@ -22,7 +22,7 @@ import {
   X,
 } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 interface ExCounterClientProps {
   exQuests: Record<string, ExQuestEntry[]>;
@@ -102,6 +102,18 @@ export function ExCounterClient({ exQuests }: ExCounterClientProps) {
   // Edit modal state
   const [editOpen, setEditOpen] = useState(false);
   const [editDraft, setEditDraft] = useState<ExCounterData>(data);
+
+  useEffect(() => {
+    if (!encounterOpen && !editOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setEncounterOpen(false);
+        setEditOpen(false);
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [encounterOpen, editOpen]);
 
   const handleSelectCategory = (cat: string) => {
     setSelectedCategory(cat);
@@ -509,13 +521,27 @@ export function ExCounterClient({ exQuests }: ExCounterClientProps) {
 
       {/* Encounter Modal */}
       {encounterOpen ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-6 shadow-xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <button
+            type="button"
+            aria-label="關閉背景遮罩"
+            onClick={() => setEncounterOpen(false)}
+            className="fixed inset-0 bg-black/40 backdrop-blur-xs"
+          />
+          <dialog
+            open
+            aria-modal="true"
+            aria-labelledby="ex-encounter-modal-title"
+            className="relative z-10 m-0 max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-zinc-200 bg-white p-6 text-zinc-950 shadow-xl"
+          >
             <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold text-zinc-950">記錄 EX 出現</h3>
+              <h3 id="ex-encounter-modal-title" className="text-lg font-bold text-zinc-950">
+                記錄 EX 出現
+              </h3>
               <button
                 type="button"
                 onClick={() => setEncounterOpen(false)}
+                aria-label="關閉視窗"
                 className="rounded-lg p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-950 cursor-pointer"
               >
                 <X className="h-4 w-4" />
@@ -597,19 +623,33 @@ export function ExCounterClient({ exQuests }: ExCounterClientProps) {
                 <ShimmerButton type="submit">確認記錄</ShimmerButton>
               </div>
             </form>
-          </div>
+          </dialog>
         </div>
       ) : null}
 
       {/* Manual Edit Modal */}
       {editOpen ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-lg rounded-2xl border border-zinc-200 bg-white p-6 shadow-xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <button
+            type="button"
+            aria-label="關閉背景遮罩"
+            onClick={() => setEditOpen(false)}
+            className="fixed inset-0 bg-black/40 backdrop-blur-xs"
+          />
+          <dialog
+            open
+            aria-modal="true"
+            aria-labelledby="ex-edit-modal-title"
+            className="relative z-10 m-0 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-zinc-200 bg-white p-6 text-zinc-950 shadow-xl"
+          >
             <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold text-zinc-950">手動編輯計數數值</h3>
+              <h3 id="ex-edit-modal-title" className="text-lg font-bold text-zinc-950">
+                手動編輯計數數值
+              </h3>
               <button
                 type="button"
                 onClick={() => setEditOpen(false)}
+                aria-label="關閉視窗"
                 className="rounded-lg p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-950 cursor-pointer"
               >
                 <X className="h-4 w-4" />
@@ -652,12 +692,13 @@ export function ExCounterClient({ exQuests }: ExCounterClientProps) {
                       type="number"
                       min={0}
                       value={editDraft[field]}
-                      onChange={(e) =>
+                      onChange={(e) => {
+                        const parsed = Number.parseInt(e.target.value, 10);
                         setEditDraft({
                           ...editDraft,
-                          [field]: Math.max(0, Number.parseInt(e.target.value || "0", 10)),
-                        })
-                      }
+                          [field]: Number.isFinite(parsed) ? Math.max(0, parsed) : 0,
+                        });
+                      }}
                     />
                   </div>
                 ))}
@@ -669,8 +710,14 @@ export function ExCounterClient({ exQuests }: ExCounterClientProps) {
                   variant="ghost"
                   size="sm"
                   onClick={() => {
-                    resetCounter(activeSlot.id);
-                    setEditOpen(false);
+                    if (
+                      window.confirm(
+                        `確定要將「${displayName}」的所有周回場數與出現紀錄歸零重設嗎？此操作無法復原。`,
+                      )
+                    ) {
+                      resetCounter(activeSlot.id);
+                      setEditOpen(false);
+                    }
                   }}
                   className="text-zinc-500"
                 >
@@ -685,7 +732,7 @@ export function ExCounterClient({ exQuests }: ExCounterClientProps) {
                 </div>
               </div>
             </form>
-          </div>
+          </dialog>
         </div>
       ) : null}
     </div>

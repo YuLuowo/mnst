@@ -19,7 +19,7 @@ import { useOwnedMonsters, useQuestProgress } from "@/lib/local-store";
 import { cn, resolveMonsterImage } from "@/lib/utils";
 import { Check, Crown, Download, RotateCcw, Search, Trash2 } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 interface CheckerClientProps {
   questTiers: Record<string, QuestTierEntry[]>;
@@ -32,39 +32,50 @@ export function CheckerClient({ questTiers, exQuests }: CheckerClientProps) {
 
   const [boxQuery, setBoxQuery] = useState("");
   const [boxSearching, setBoxSearching] = useState(false);
+  const [boxSearched, setBoxSearched] = useState(false);
+  const [boxError, setBoxError] = useState<string | null>(null);
   const [boxResults, setBoxResults] = useState<MonsterItem[]>([]);
   const [ownedDetails, setOwnedDetails] = useState<Record<number, MonsterItem>>({});
+  const fetchedNumbersRef = useRef<Set<number>>(new Set());
 
-  // Load details for owned monsters so they show name + WebP avatar
+  // Load details for owned monsters in batches so they show name + WebP avatar
   useEffect(() => {
-    const missing = owned.filter((num) => !ownedDetails[num]).slice(0, 60);
+    const missing = owned.filter((num) => !fetchedNumbersRef.current.has(num)).slice(0, 60);
     if (missing.length === 0) return;
 
+    for (const num of missing) fetchedNumbersRef.current.add(num);
+
     let cancelled = false;
-    void Promise.all(
-      missing.map(async (num) => {
-        try {
-          const detail = await fetchMonsterByNumber(num);
-          return detail ? ([num, detail] as const) : null;
-        } catch {
-          return null;
+    void (async () => {
+      const BATCH_SIZE = 10;
+      for (let i = 0; i < missing.length; i += BATCH_SIZE) {
+        if (cancelled) return;
+        const batch = missing.slice(i, i + BATCH_SIZE);
+        const entries = await Promise.all(
+          batch.map(async (num) => {
+            try {
+              const detail = await fetchMonsterByNumber(num);
+              return detail ? ([num, detail] as const) : null;
+            } catch {
+              return null;
+            }
+          }),
+        );
+        if (cancelled) return;
+        const next: Record<number, MonsterItem> = {};
+        for (const entry of entries) {
+          if (entry) next[entry[0]] = entry[1];
         }
-      }),
-    ).then((entries) => {
-      if (cancelled) return;
-      const next: Record<number, MonsterItem> = {};
-      for (const entry of entries) {
-        if (entry) next[entry[0]] = entry[1];
+        if (Object.keys(next).length > 0) {
+          setOwnedDetails((prev) => ({ ...prev, ...next }));
+        }
       }
-      if (Object.keys(next).length > 0) {
-        setOwnedDetails((prev) => ({ ...prev, ...next }));
-      }
-    });
+    })();
 
     return () => {
       cancelled = true;
     };
-  }, [owned, ownedDetails]);
+  }, [owned]);
 
   const tierList = useMemo(() => Object.entries(questTiers), [questTiers]);
   const exList = useMemo(() => Object.entries(exQuests), [exQuests]);
@@ -127,14 +138,34 @@ export function CheckerClient({ questTiers, exQuests }: CheckerClientProps) {
     const trimmed = boxQuery.trim();
     if (!trimmed) return;
     setBoxSearching(true);
+    setBoxSearched(true);
+    setBoxError(null);
     try {
       const data = await fetchMonsters({ q: trimmed, limit: 12 });
       setBoxResults(data.data);
       const cache: Record<number, MonsterItem> = {};
-      for (const m of data.data) cache[m.number] = m;
+      for (const m of data.data) {
+        cache[m.number] = m;
+        fetchedNumbersRef.current.add(m.number);
+      }
       setOwnedDetails((prev) => ({ ...prev, ...cache }));
+    } catch (err) {
+      setBoxResults([]);
+      setBoxError(err instanceof Error ? err.message : "搜尋角色失敗，請稍後再試");
     } finally {
       setBoxSearching(false);
+    }
+  };
+
+  const handleConfirmResetProgress = () => {
+    if (window.confirm("確定要重設所有破界星墓與 EX 制霸進度嗎？此操作無法復原。")) {
+      resetProgress();
+    }
+  };
+
+  const handleConfirmClearOwned = () => {
+    if (window.confirm(`確定要清空我的角色 Box（共 ${owned.length} 隻）嗎？此操作無法復原。`)) {
+      clearOwned();
     }
   };
 
@@ -144,9 +175,13 @@ export function CheckerClient({ questTiers, exQuests }: CheckerClientProps) {
   return (
     <Tabs defaultValue="quests" className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <TabsList>
-          <TabsTrigger value="quests">破界星墓 & EX 制霸表</TabsTrigger>
-          <TabsTrigger value="box">我的角色 Box（{owned.length}）</TabsTrigger>
+        <TabsList className="h-auto flex-wrap justify-start">
+          <TabsTrigger value="quests" className="text-xs sm:text-sm">
+            破界星墓 & EX 制霸表
+          </TabsTrigger>
+          <TabsTrigger value="box" className="text-xs sm:text-sm">
+            我的角色 Box（{owned.length}）
+          </TabsTrigger>
         </TabsList>
 
         <div className="flex items-center gap-2">
@@ -203,7 +238,12 @@ export function CheckerClient({ questTiers, exQuests }: CheckerClientProps) {
         <div className="space-y-6">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-bold text-zinc-950">破界星墓關卡一覽</h2>
-            <Button variant="ghost" size="sm" onClick={resetProgress} className="text-zinc-500">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleConfirmResetProgress}
+              className="text-zinc-500"
+            >
               <RotateCcw className="h-3.5 w-3.5" />
               重設進度
             </Button>
@@ -388,7 +428,11 @@ export function CheckerClient({ questTiers, exQuests }: CheckerClientProps) {
               </ShimmerButton>
             </form>
 
-            {boxResults.length > 0 ? (
+            {boxError ? (
+              <p className="mt-4 rounded-xl border border-zinc-900 bg-zinc-50 px-4 py-3 text-xs text-zinc-900">
+                {boxError}
+              </p>
+            ) : boxResults.length > 0 ? (
               <div className="mt-4 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
                 {boxResults.map((monster) => {
                   const isOwned = ownedSet.has(monster.number);
@@ -426,6 +470,10 @@ export function CheckerClient({ questTiers, exQuests }: CheckerClientProps) {
                   );
                 })}
               </div>
+            ) : boxSearched && !boxSearching ? (
+              <p className="mt-4 text-xs text-zinc-500">
+                找不到符合條件的角色，請嘗試其他名稱或圖鑑編號。
+              </p>
             ) : null}
           </CardContent>
         </Card>
@@ -438,10 +486,15 @@ export function CheckerClient({ questTiers, exQuests }: CheckerClientProps) {
             </h2>
             <div className="flex items-center gap-2">
               <Button asChild variant="outline" size="sm">
-                <Link href="/monsters?ownedOnly=1">前往圖鑑篩選我的角色</Link>
+                <Link href="/monsters?searched=1&ownedOnly=1">前往圖鑑篩選我的角色</Link>
               </Button>
               {owned.length > 0 ? (
-                <Button variant="ghost" size="sm" onClick={clearOwned} className="text-zinc-500">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleConfirmClearOwned}
+                  className="text-zinc-500"
+                >
                   <Trash2 className="h-3.5 w-3.5" />
                   清空 Box
                 </Button>

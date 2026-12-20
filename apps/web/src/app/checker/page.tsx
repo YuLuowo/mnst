@@ -19,7 +19,10 @@ export const metadata: Metadata = {
 };
 
 export default async function CheckerPage() {
-  const [questTiers, exQuests] = await Promise.all([fetchQuestTiers(), fetchExQuests()]);
+  const [questTiers, exQuests] = await Promise.all([
+    fetchQuestTiers().catch(() => ({})),
+    fetchExQuests().catch(() => ({})),
+  ]);
   const appJsonLd = buildSoftwareAppJsonLd({
     name: "MNST 所持角色 Box & 破界星墓制霸檢核表",
     description:

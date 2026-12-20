@@ -86,7 +86,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   try {
-    // 優先讀取全站輕量 Sitemap 端點（涵蓋全部 4,300+ 隻怪物）
+    // 優先讀取全站輕量 Sitemap 端點（涵蓋全部 9,300+ 隻怪物）
     const sitemapRes = await fetch(`${API_BASE_URL}/monsters/sitemap`, {
       next: { revalidate: 3600 },
     });

@@ -53,7 +53,7 @@ const QUICK_STEPS = [
     step: "02",
     title: "在聊天室輸入 / 立即查詢資料",
     description:
-      "免登入即可直接使用 /monster、/search、/schedule 查詢 9,300+ 全形態繁中圖鑑、多陷阱適正角與台服時間絕級降臨倒數。",
+      "免登入即可直接使用 /monster、/search、/schedule 查詢 9,300+ 隻全形態怪物彈珠圖鑑、多陷阱適正角與台服時間絕級降臨倒數。",
   },
   {
     step: "03",
@@ -210,7 +210,7 @@ export default function DiscordBotPage() {
                         APP
                       </span>
                     </div>
-                    <p className="mt-0.5 text-xs text-zinc-500">MNST 繁中圖鑑與攻略機器人</p>
+                    <p className="mt-0.5 text-xs text-zinc-500">MNST 怪物彈珠圖鑑與攻略機器人</p>
                   </div>
                 </div>
 

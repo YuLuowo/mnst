@@ -3,10 +3,11 @@ import { OG_SIZE, buildOgFonts, loadBrandIconDataUri } from "@/lib/og";
 import { ImageResponse } from "next/og";
 
 export const runtime = "nodejs";
-export const alt = "MNST — 怪物彈珠繁中圖鑑・多陷阱篩選・台灣時間降臨排程";
+export const alt = "MNST — 怪物彈珠圖鑑・多陷阱篩選・台灣時間降臨排程";
 export const size = OG_SIZE;
 export const contentType = "image/png";
 
+const BADGE = "繁體中文・台服時間 UTC+8";
 const FEATURES = ["多陷阱交集篩選", "台灣時間絕級排程", "破界星墓 15 關", "EX 周回計數器"];
 
 export default async function OpenGraphImage() {
@@ -15,9 +16,9 @@ export default async function OpenGraphImage() {
     loadBrandIconDataUri(),
   ]);
 
-  const title = "怪物彈珠繁中圖鑑與攻略平台";
-  const subtitle = `收錄 ${monsterCount.toLocaleString("zh-TW")}+ 隻繁中圖鑑・台灣時間即時排程・Discord 雲端同步`;
-  const allText = `MNST mnst.yuluowo.com ${title} ${subtitle} ${FEATURES.join(" ")}`;
+  const title = "怪物彈珠圖鑑與攻略平台";
+  const subtitle = `收錄 ${monsterCount.toLocaleString("zh-TW")}+ 隻全形態角色・台灣時間即時排程・Discord 雲端同步`;
+  const allText = `MNST mnst.yuluowo.com ${BADGE} ${title} ${subtitle} ${FEATURES.join(" ")}`;
   const fonts = await buildOgFonts(allText);
 
   return new ImageResponse(
@@ -71,7 +72,7 @@ export default async function OpenGraphImage() {
             fontWeight: 700,
           }}
         >
-          繁體中文・台服時間 UTC+8
+          {BADGE}
         </div>
       </div>
 

@@ -42,7 +42,9 @@ export default async function MonsterOpenGraphImage({
     monster?.star ? `★${monster.star}` : "",
   ].filter(Boolean);
 
-  const allText = `MNST mnst.yuluowo.com 怪物彈珠圖鑑 對應陷阱 無主要陷阱 #${rawNumber} ${name} ${badges.join(" ")} ${abilities.join(" ")}`;
+  const footerUrl = `mnst.yuluowo.com/monsters/${rawNumber}`;
+  const footerText = "查看完整被動技能・SS・降臨排程";
+  const allText = `MNST 怪物彈珠圖鑑 對應陷阱： 無主要陷阱 #${rawNumber} ${name} ${badges.join(" ")} ${abilities.join(" ")} ${footerUrl} ${footerText}`;
   const fonts = await buildOgFonts(allText);
   const elemStyle = ELEMENT_COLORS[element] ?? { bg: "#f4f4f5", fg: "#18181b" };
 
@@ -198,8 +200,8 @@ export default async function MonsterOpenGraphImage({
           color: "#71717a",
         }}
       >
-        <span>mnst.yuluowo.com/monsters/{rawNumber}</span>
-        <span>查看完整被動技能・SS・降臨排程</span>
+        <span>{footerUrl}</span>
+        <span>{footerText}</span>
       </div>
     </div>,
     {

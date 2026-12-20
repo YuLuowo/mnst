@@ -8,7 +8,7 @@ export const revalidate = 60;
 export const metadata: Metadata = {
   title: "怪物彈珠 EX 周回計數器｜繁中統計・長條圖・PNG 匯出",
   description:
-    "怪物彈珠繁中 EX 關卡周回計數器：追蹤破界星墓、天魔的孤城、禁忌之獄、超絕/爆絕 EX 出現次數、連續未出場數、極運進度、至寶與結算加倍發動率、歷次間隔場數長條圖並一鍵匯出戰績 PNG。",
+    "怪物彈珠 EX 關卡周回計數器：追蹤破界星墓、天魔的孤城、禁忌之獄、超絕/爆絕 EX 出現次數、連續未出場數、極運進度、至寶與結算加倍發動率、歷次間隔場數長條圖並一鍵匯出戰績 PNG。",
   alternates: { canonical: `${SITE_URL}/tools/ex-counter` },
   ...buildPageOg({
     path: "/tools/ex-counter",
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 };
 
 export default async function ExCounterPage() {
-  const exQuests = await fetchExQuests();
+  const exQuests = await fetchExQuests().catch(() => ({}));
   const appJsonLd = buildSoftwareAppJsonLd({
     name: "MNST 怪物彈珠 EX 周回計數器",
     description:

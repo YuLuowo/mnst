@@ -12,7 +12,7 @@ const EFFECTIVE_DATE = "2026 年 12 月 2 日";
 export const metadata: Metadata = {
   title: "服務條款（Terms of Service）",
   description:
-    "MNST 怪物彈珠繁體中文資料平台、公開 REST API 與配套 Discord Bot 之服務條款與使用規範。",
+    "MNST 怪物彈珠圖鑑與資料平台、公開 REST API 與配套 Discord Bot 之服務條款與使用規範。",
   alternates: { canonical: `${SITE_URL}/terms` },
   ...buildPageOg({
     path: "/terms",

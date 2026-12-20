@@ -75,7 +75,7 @@ const COMMANDS: CommandDoc[] = [
     command: "/monster",
     title: "單一怪物圖鑑快查",
     badge: "免登入即用",
-    syncNote: "即時查詢 9,300+ 隻全形態繁中圖鑑",
+    syncNote: "即時查詢 9,300+ 隻全形態怪物彈珠圖鑑",
     summary:
       "輸入繁中名稱關鍵字或圖鑑編號，立即在 Discord 顯示角色頭像、屬性、擊種、進化型態、對應陷阱、被動技能、Strike Shot 與網頁連結。",
     example: "/monster query: 9592",
@@ -132,7 +132,7 @@ const COMMANDS: CommandDoc[] = [
         {
           name: "符合角色清單",
           value:
-            "• #8317 迦梨時代（貫通 / 獸神化）\n• #7842 範例適正角 A（反射 / 真獸神化）\n• #7410 範例適正角 B（貫通 / 獸神化改）",
+            "• #8317 迦梨時代（貫通 / 獸神化）\n• #7842 範例適正角 A（反射 / 真獸神化）\n• #7410 範例適正角 B（貫通 / 獸神化·改）",
         },
       ],
       buttons: [

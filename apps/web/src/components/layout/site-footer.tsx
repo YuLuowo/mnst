@@ -112,14 +112,14 @@ export async function SiteFooter() {
                 </a>
               </li>
               <li>
-                <Link href="/llms.txt" className="transition-colors hover:text-zinc-950">
+                <a href="/llms.txt" className="transition-colors hover:text-zinc-950">
                   llms.txt
-                </Link>
+                </a>
               </li>
               <li>
-                <Link href="/llms-full.txt" className="transition-colors hover:text-zinc-950">
+                <a href="/llms-full.txt" className="transition-colors hover:text-zinc-950">
                   llms-full.txt
-                </Link>
+                </a>
               </li>
             </ul>
           </div>

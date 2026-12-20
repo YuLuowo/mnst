@@ -12,7 +12,7 @@ import { cn, resolveMonsterImage } from "@/lib/utils";
 import { Check, Download, Link2, Plus, RotateCcw, Search, X } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 interface TeamSlot {
   monster: MonsterItem | null;
@@ -36,13 +36,18 @@ export function TeamBuilderClient() {
   const [activeSlot, setActiveSlot] = useState<number>(0);
   const [pickerQuery, setPickerQuery] = useState("");
   const [pickerLoading, setPickerLoading] = useState(false);
+  const [pickerSearched, setPickerSearched] = useState(false);
+  const [pickerError, setPickerError] = useState<string | null>(null);
   const [pickerResults, setPickerResults] = useState<MonsterItem[]>([]);
   const [copied, setCopied] = useState(false);
+  const [copyNote, setCopyNote] = useState<string | null>(null);
+  const lastSharedMRef = useRef<string | null>(null);
 
   // Hydrate shared team from ?m=9592,7475,8607,3382
   useEffect(() => {
     const rawM = searchParams.get("m");
-    if (!rawM) return;
+    if (!rawM || rawM === lastSharedMRef.current) return;
+    lastSharedMRef.current = rawM;
     const nums = rawM.split(",").slice(0, 4);
     let cancelled = false;
 
@@ -76,9 +81,14 @@ export function TeamBuilderClient() {
     const trimmed = pickerQuery.trim();
     if (!trimmed) return;
     setPickerLoading(true);
+    setPickerSearched(true);
+    setPickerError(null);
     try {
       const data = await fetchMonsters({ q: trimmed, limit: 12 });
       setPickerResults(data.data);
+    } catch (err) {
+      setPickerResults([]);
+      setPickerError(err instanceof Error ? err.message : "搜尋角色失敗，請稍後再試");
     } finally {
       setPickerLoading(false);
     }
@@ -86,9 +96,11 @@ export function TeamBuilderClient() {
 
   const assignMonster = (monster: MonsterItem) => {
     setSlots((prev) => prev.map((slot, idx) => (idx === activeSlot ? { ...slot, monster } : slot)));
-    // Auto-advance to next empty slot if available
-    const nextEmpty = slots.findIndex((s, idx) => idx > activeSlot && !s.monster);
-    if (nextEmpty !== -1) setActiveSlot(nextEmpty);
+    // Auto-advance to next empty slot if available (wrap around if needed)
+    const nextAfter = slots.findIndex((s, idx) => idx > activeSlot && !s.monster);
+    const nextAny = slots.findIndex((s, idx) => idx !== activeSlot && !s.monster);
+    if (nextAfter !== -1) setActiveSlot(nextAfter);
+    else if (nextAny !== -1) setActiveSlot(nextAny);
   };
 
   const clearSlot = (idx: number) => {
@@ -118,6 +130,11 @@ export function TeamBuilderClient() {
 
   const handleCopyShareLink = async () => {
     const url = buildShareUrl();
+    const numbers = slots.map((s) => (s.monster ? String(s.monster.number) : "")).join(",");
+    if (slots.some((s) => s.monster)) {
+      lastSharedMRef.current = numbers;
+    }
+    setCopyNote(null);
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
@@ -125,6 +142,7 @@ export function TeamBuilderClient() {
       setTimeout(() => setCopied(false), 2000);
     } catch {
       window.history.replaceState(null, "", url);
+      setCopyNote("已更新網址列，請直接複製瀏覽器網址分享。");
     }
   };
 
@@ -200,6 +218,7 @@ export function TeamBuilderClient() {
               {copied ? "已複製分享連結" : "複製分享連結"}
             </ShimmerButton>
           </div>
+          {copyNote ? <p className="text-right text-xs text-zinc-500">{copyNote}</p> : null}
         </CardContent>
       </Card>
 
@@ -277,6 +296,7 @@ export function TeamBuilderClient() {
                 <Input
                   value={slot.memo}
                   onChange={(e) => updateMemo(idx, e.target.value)}
+                  aria-label={`${SLOT_LABELS[idx]} 果實與備註`}
                   placeholder="果實 / 紋章 / 備註..."
                   className="h-8 text-xs"
                 />
@@ -313,7 +333,11 @@ export function TeamBuilderClient() {
             </ShimmerButton>
           </form>
 
-          {pickerResults.length > 0 ? (
+          {pickerError ? (
+            <p className="rounded-xl border border-zinc-900 bg-zinc-50 px-4 py-3 text-xs text-zinc-900">
+              {pickerError}
+            </p>
+          ) : pickerResults.length > 0 ? (
             <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
               {pickerResults.map((monster) => {
                 const img = resolveMonsterImage(monster.cdnImageUrl, monster.sourceImageUrl);
@@ -342,6 +366,10 @@ export function TeamBuilderClient() {
                 );
               })}
             </div>
+          ) : pickerSearched && !pickerLoading ? (
+            <p className="text-xs text-zinc-500">
+              找不到符合條件的角色，請嘗試其他關鍵字或圖鑑編號。
+            </p>
           ) : (
             <p className="text-xs text-zinc-400">
               輸入角色名稱或編號並點擊「搜尋角色」，即可挑選角色組成 4 人隊伍。

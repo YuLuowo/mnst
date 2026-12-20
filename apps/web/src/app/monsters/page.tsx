@@ -15,7 +15,7 @@ export const revalidate = 300;
 export const metadata: Metadata = {
   title: "怪物彈珠圖鑑與多陷阱篩選｜9,300+ 全形態繁中角色查詢",
   description:
-    "怪物彈珠繁體中文圖鑑查詢與多陷阱反查篩選：依屬性、星等、擊種、進化型態與 11 種主要陷阱交集（AND）快速檢索 9,300+ 隻全進化形態角色，亦支援繁中／日文名稱與編號搜尋。",
+    "怪物彈珠圖鑑查詢與多陷阱反查篩選：依屬性、星等、擊種、進化型態與 11 種主要陷阱交集（AND）快速檢索 9,300+ 隻全進化形態角色，亦支援繁中／日文名稱與編號搜尋。",
   alternates: { canonical: `${SITE_URL}/monsters` },
   ...buildPageOg({
     path: "/monsters",

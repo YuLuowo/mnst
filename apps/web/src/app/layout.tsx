@@ -24,12 +24,12 @@ export const metadata: Metadata = {
     template: "%s - MNST",
   },
   description:
-    "怪物彈珠繁體中文圖鑑與攻略工具平台：收錄 9,300+ 隻全形態怪物彈珠角色立繪、數值、友情技、SS 倍率、多陷阱篩選、台服 UTC+8 絕級降臨排程、破界星墓與 EX 周回計數器。",
+    "怪物彈珠圖鑑與繁體中文攻略工具平台：收錄 9,300+ 隻全形態怪物彈珠角色立繪、數值、友情技、SS 倍率、多陷阱篩選、台服 UTC+8 絕級降臨排程、破界星墓與 EX 周回計數器。",
   keywords: [
     "怪物彈珠",
     "怪物彈珠圖鑑",
     "怪物彈珠 圖鑑",
-    "怪物彈珠繁中圖鑑",
+    "怪物彈珠角色查詢",
     "Monster Strike",
     "怪物彈珠陷阱篩選",
     "怪物彈珠降臨時間",
@@ -48,12 +48,12 @@ export const metadata: Metadata = {
     siteName: "MNST 怪物彈珠圖鑑",
     title: "怪物彈珠圖鑑｜繁中角色查詢・多陷阱篩選・降臨排程 - MNST",
     description:
-      "繁體中文《怪物彈珠》極速圖鑑查詢、角色立繪與技能數值、多陷阱反查、台灣時間絕級降臨排程與破界星墓/EX 關卡總覽。",
+      "怪物彈珠圖鑑極速查詢：收錄全形態角色立繪與技能數值、多陷阱反查、台灣時間絕級降臨排程與破界星墓/EX 關卡總覽。",
   },
   twitter: {
     card: "summary_large_image",
     title: "怪物彈珠圖鑑｜繁中角色查詢・多陷阱篩選 - MNST",
-    description: "繁體中文《怪物彈珠》圖鑑查詢、多陷阱篩選、即時降臨排程與高難度攻略總覽。",
+    description: "怪物彈珠圖鑑查詢、多陷阱篩選、台灣時間即時降臨排程與高難度攻略總覽。",
   },
   alternates: {
     canonical: SITE_URL,
@@ -71,7 +71,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       {
         "@type": "WebSite",
         name: "MNST 怪物彈珠圖鑑",
-        alternateName: ["mnst", "怪物彈珠繁中工具站"],
+        alternateName: ["mnst", "怪物彈珠圖鑑", "怪物彈珠繁中工具站"],
         url: SITE_URL,
         inLanguage: "zh-TW",
         potentialAction: {

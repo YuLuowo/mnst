@@ -8,7 +8,7 @@ export async function GET() {
   const totalMonsters = await fetchMonsterCount();
 
   const content = [
-    "# mnst — 怪物彈珠繁體中文資料平台 (Monster Strike Database)",
+    "# MNST — 怪物彈珠圖鑑與繁體中文資料平台 (Monster Strike Database)",
     "",
     `> 網站網址：${SITE_URL}`,
     `> 完整結構化知識檔：${SITE_URL}/llms-full.txt`,

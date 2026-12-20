@@ -76,10 +76,10 @@ export function NavigationMenuViewport({
   ...props
 }: React.ComponentPropsWithoutRef<typeof NavigationMenuPrimitive.Viewport>) {
   return (
-    <div className="absolute right-0 top-full flex justify-end pt-2.5">
+    <div className="absolute left-1/2 top-full flex -translate-x-1/2 justify-center pt-2.5">
       <NavigationMenuPrimitive.Viewport
         className={cn(
-          "relative h-[var(--radix-navigation-menu-viewport-height)] w-full overflow-hidden rounded-2xl border border-zinc-200/90 bg-white/95 text-zinc-950 shadow-[0_16px_40px_rgba(0,0,0,0.08)] backdrop-blur-xl transition-all duration-200 md:w-[var(--radix-navigation-menu-viewport-width)]",
+          "relative h-[var(--radix-navigation-menu-viewport-height)] w-full max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-zinc-200/90 bg-white/95 text-zinc-950 shadow-[0_16px_40px_rgba(0,0,0,0.08)] backdrop-blur-xl transition-all duration-200 md:w-[var(--radix-navigation-menu-viewport-width)]",
           className,
         )}
         {...props}

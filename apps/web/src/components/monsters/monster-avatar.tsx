@@ -1,4 +1,7 @@
+"use client";
+
 import { cn } from "@/lib/utils";
+import { useEffect, useState } from "react";
 
 interface MonsterAvatarProps {
   src: string | null;
@@ -14,6 +17,13 @@ const SIZE_CLASSES = {
 };
 
 export function MonsterAvatar({ src, alt, size = "md", className }: MonsterAvatarProps) {
+  const [failed, setFailed] = useState(false);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reset error state when src changes
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
+
   return (
     <div
       className={cn(
@@ -22,12 +32,13 @@ export function MonsterAvatar({ src, alt, size = "md", className }: MonsterAvata
         className,
       )}
     >
-      {src ? (
+      {src && !failed ? (
         <img
           src={src}
           alt={alt}
           loading="lazy"
           decoding="async"
+          onError={() => setFailed(true)}
           className="h-full w-full object-cover"
         />
       ) : (

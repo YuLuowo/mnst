@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 };
 
 export default async function SchedulesPage() {
-  const schedules = await fetchSchedules("all", 100);
+  const schedules = await fetchSchedules("all", 100).catch(() => []);
   const itemListJsonLd = {
     "@context": "https://schema.org",
     "@type": "ItemList",
@@ -50,7 +50,7 @@ export default async function SchedulesPage() {
         </p>
       </div>
 
-      <SchedulesView schedules={schedules} />
+      <SchedulesView schedules={schedules} initialNow={Date.now()} />
     </div>
   );
 }

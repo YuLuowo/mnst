@@ -8,11 +8,25 @@ import type { ScheduleItem } from "@/lib/api";
 import { formatTaiwanClock, formatTaiwanDate, resolveMonsterImage } from "@/lib/utils";
 import { CalendarPlus, ExternalLink } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 interface SchedulesViewProps {
   schedules: ScheduleItem[];
+  initialNow?: number;
 }
+
+const DIFFICULTY_ORDER = [
+  "黎絕",
+  "黎絶",
+  "轟絕",
+  "轟絶",
+  "爆絕",
+  "爆絶",
+  "超絕",
+  "超絶",
+  "超絕・廻",
+  "超絶・廻",
+];
 
 function buildGoogleCalendarUrl(item: ScheduleItem): string {
   const fmt = (iso: string) =>
@@ -32,20 +46,34 @@ function buildGoogleCalendarUrl(item: ScheduleItem): string {
   return `https://calendar.google.com/calendar/render?${params.toString()}`;
 }
 
-export function SchedulesView({ schedules }: SchedulesViewProps) {
+export function SchedulesView({ schedules, initialNow }: SchedulesViewProps) {
   const [tab, setTab] = useState<"upcoming" | "active" | "all">("upcoming");
   const [difficulty, setDifficulty] = useState<string>("ALL");
+  const [now, setNow] = useState<number>(() => initialNow ?? Date.now());
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setNow(Date.now());
+    }, 30_000);
+    return () => window.clearInterval(id);
+  }, []);
 
   const difficulties = useMemo(() => {
     const set = new Set<string>();
     for (const s of schedules) {
       if (s.difficulty) set.add(s.difficulty);
     }
-    return [...set];
+    return [...set].sort((a, b) => {
+      const ia = DIFFICULTY_ORDER.indexOf(a);
+      const ib = DIFFICULTY_ORDER.indexOf(b);
+      if (ia === -1 && ib === -1) return a.localeCompare(b, "zh-TW");
+      if (ia === -1) return 1;
+      if (ib === -1) return -1;
+      return ia - ib;
+    });
   }, [schedules]);
 
   const filtered = useMemo(() => {
-    const now = Date.now();
     return schedules.filter((item) => {
       const start = new Date(item.startAt).getTime();
       const end = new Date(item.endAt).getTime();
@@ -54,7 +82,7 @@ export function SchedulesView({ schedules }: SchedulesViewProps) {
       if (difficulty !== "ALL" && item.difficulty !== difficulty) return false;
       return true;
     });
-  }, [schedules, tab, difficulty]);
+  }, [schedules, tab, difficulty, now]);
 
   return (
     <div className="space-y-6">
@@ -71,6 +99,7 @@ export function SchedulesView({ schedules }: SchedulesViewProps) {
           <button
             type="button"
             onClick={() => setDifficulty("ALL")}
+            aria-pressed={difficulty === "ALL"}
             className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
               difficulty === "ALL"
                 ? "border-zinc-950 bg-zinc-950 text-white"
@@ -84,6 +113,7 @@ export function SchedulesView({ schedules }: SchedulesViewProps) {
               key={diff}
               type="button"
               onClick={() => setDifficulty(diff)}
+              aria-pressed={difficulty === diff}
               className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
                 difficulty === diff
                   ? "border-zinc-950 bg-zinc-950 text-white"
@@ -103,7 +133,6 @@ export function SchedulesView({ schedules }: SchedulesViewProps) {
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((item) => {
-            const now = Date.now();
             const isLive =
               new Date(item.startAt).getTime() <= now && new Date(item.endAt).getTime() >= now;
             const img = resolveMonsterImage(

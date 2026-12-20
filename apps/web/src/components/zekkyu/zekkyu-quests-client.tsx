@@ -148,6 +148,7 @@ export function ZekkyuQuestsClient({ zekkyuQuests }: ZekkyuQuestsClientProps) {
             <button
               type="button"
               onClick={() => setElementFilter("all")}
+              aria-pressed={elementFilter === "all"}
               className={cn(
                 "rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors cursor-pointer",
                 elementFilter === "all"
@@ -162,6 +163,7 @@ export function ZekkyuQuestsClient({ zekkyuQuests }: ZekkyuQuestsClientProps) {
                 key={elem}
                 type="button"
                 onClick={() => setElementFilter((prev) => (prev === elem ? "all" : elem))}
+                aria-pressed={elementFilter === elem}
                 className={cn(
                   "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors cursor-pointer",
                   elementFilter === elem
@@ -187,7 +189,9 @@ export function ZekkyuQuestsClient({ zekkyuQuests }: ZekkyuQuestsClientProps) {
       {/* Quest Sections */}
       {visibleGroups.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-zinc-200 p-12 text-center text-sm text-zinc-500">
-          找不到符合「{query}」的絕級關卡，請試試其他關鍵字或重設屬性篩選。
+          {query.trim()
+            ? `找不到符合「${query.trim()}」的絕級關卡，請試試其他關鍵字或重設屬性篩選。`
+            : "找不到符合目前篩選條件的絕級關卡，請嘗試切換難度或重設屬性篩選。"}
         </div>
       ) : (
         <div className="space-y-10">

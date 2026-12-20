@@ -6,15 +6,15 @@ export const runtime = "nodejs";
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
-  const title = (searchParams.get("title") || "怪物彈珠繁中工具平台").slice(0, 48);
+  const title = (searchParams.get("title") || "怪物彈珠圖鑑與攻略平台").slice(0, 48);
   const subtitle = (
-    searchParams.get("subtitle") ||
-    "繁體中文《怪物彈珠》極速圖鑑查詢、多陷阱反查、台灣時間絕級排程與攻略工具。"
+    searchParams.get("subtitle") || "怪物彈珠圖鑑極速查詢、多陷阱反查、台灣時間絕級排程與攻略工具。"
   ).slice(0, 96);
   const tag = (searchParams.get("tag") || "MNST 攻略工具").slice(0, 24);
+  const footerText = "怪物彈珠圖鑑與攻略資料平台";
 
   const iconDataUri = await loadBrandIconDataUri();
-  const allText = `MNST mnst.yuluowo.com ${title} ${subtitle} ${tag}`;
+  const allText = `MNST mnst.yuluowo.com ${title} ${subtitle} ${tag} ${footerText}`;
   const fonts = await buildOgFonts(allText);
 
   return new ImageResponse(
@@ -91,7 +91,7 @@ export async function GET(request: NextRequest) {
         }}
       >
         <span>mnst.yuluowo.com</span>
-        <span>怪物彈珠繁體中文資料平台</span>
+        <span>{footerText}</span>
       </div>
     </div>,
     {

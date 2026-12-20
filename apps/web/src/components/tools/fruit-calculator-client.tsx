@@ -330,14 +330,14 @@ export function FruitCalculatorClient() {
                     const equipped = member.fruits[fIdx];
                     return (
                       <div key={fIdx} className="flex items-center gap-2">
-                        <span className="w-10 shrink-0 font-mono text-xs text-zinc-400">
+                        <span className="w-11 shrink-0 font-mono text-xs text-zinc-400">
                           果實 {fIdx + 1}
                         </span>
                         <select
                           aria-label={`${member.label} 果實 ${fIdx + 1}`}
                           value={equipped.fruitId}
                           onChange={(e) => updateFruit(mIdx, fIdx, { fruitId: e.target.value })}
-                          className="h-9 flex-1 rounded-lg border border-zinc-200 bg-white px-2.5 text-xs text-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-950"
+                          className="h-9 min-w-0 flex-1 rounded-lg border border-zinc-200 bg-white px-2.5 text-xs text-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-950"
                         >
                           <option value="">（無裝備）</option>
                           {FRUITS.map((f) => (

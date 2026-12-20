@@ -39,6 +39,7 @@ export function EventsClient({ calendarEvents, collabs }: EventsClientProps) {
   const [catFilter, setCatFilter] = useState("all");
   const [yearFilter, setYearFilter] = useState<string>("all");
   const [collabQuery, setCollabQuery] = useState("");
+  const [failedBanners, setFailedBanners] = useState<Record<number, boolean>>({});
 
   const categories = useMemo(() => {
     const set = new Set<string>();
@@ -116,6 +117,7 @@ export function EventsClient({ calendarEvents, collabs }: EventsClientProps) {
             <button
               type="button"
               onClick={() => setYearFilter("all")}
+              aria-pressed={yearFilter === "all"}
               className={cn(
                 "rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer",
                 yearFilter === "all"
@@ -130,6 +132,7 @@ export function EventsClient({ calendarEvents, collabs }: EventsClientProps) {
                 key={yr}
                 type="button"
                 onClick={() => setYearFilter((prev) => (prev === String(yr) ? "all" : String(yr)))}
+                aria-pressed={yearFilter === String(yr)}
                 className={cn(
                   "rounded-lg border px-2.5 py-1 font-mono text-xs font-medium transition-colors cursor-pointer",
                   yearFilter === String(yr)
@@ -155,12 +158,18 @@ export function EventsClient({ calendarEvents, collabs }: EventsClientProps) {
                   key={c.id}
                   className="group flex h-full flex-col overflow-hidden transition-colors hover:border-zinc-400"
                 >
-                  {c.bannerUrl ? (
+                  {c.bannerUrl && !failedBanners[c.id] ? (
                     <div className="aspect-[2/1] w-full overflow-hidden border-b border-zinc-100 bg-zinc-100">
                       <img
                         src={c.bannerUrl}
                         alt={c.title}
                         loading="lazy"
+                        onError={() =>
+                          setFailedBanners((prev) => ({
+                            ...prev,
+                            [c.id]: true,
+                          }))
+                        }
                         className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                       />
                     </div>
@@ -201,12 +210,12 @@ export function EventsClient({ calendarEvents, collabs }: EventsClientProps) {
                   href={c.linkUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="block h-full"
+                  className="block h-full min-w-0"
                 >
                   {cardInner}
                 </a>
               ) : (
-                <div key={c.id} className="h-full">
+                <div key={c.id} className="h-full min-w-0">
                   {cardInner}
                 </div>
               );
@@ -221,6 +230,7 @@ export function EventsClient({ calendarEvents, collabs }: EventsClientProps) {
           <button
             type="button"
             onClick={() => setCatFilter("all")}
+            aria-pressed={catFilter === "all"}
             className={cn(
               "rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer",
               catFilter === "all"
@@ -235,6 +245,7 @@ export function EventsClient({ calendarEvents, collabs }: EventsClientProps) {
               key={cat}
               type="button"
               onClick={() => setCatFilter((prev) => (prev === cat ? "all" : cat))}
+              aria-pressed={catFilter === cat}
               className={cn(
                 "rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer",
                 catFilter === cat
@@ -288,12 +299,12 @@ export function EventsClient({ calendarEvents, collabs }: EventsClientProps) {
                   href={ev.linkUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="block h-full"
+                  className="block h-full min-w-0"
                 >
                   {content}
                 </a>
               ) : (
-                <div key={ev.id} className="h-full">
+                <div key={ev.id} className="h-full min-w-0">
                   {content}
                 </div>
               );

@@ -1,6 +1,7 @@
 "use client";
 
 import { UserMenu } from "@/components/auth/user-menu";
+import { CommandPalette } from "@/components/layout/command-palette";
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -20,6 +21,7 @@ import {
   Gift,
   Home,
   Menu,
+  Search,
   Sparkles,
   Swords,
   Users,
@@ -27,13 +29,13 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const DATA_LINKS = [
   {
     href: "/monsters",
     title: "怪物彈珠圖鑑與多陷阱篩選",
-    description: "收錄 9,300+ 隻全形態繁中圖鑑、立繪與數值，支援多陷阱交集與日文名稱反查。",
+    description: "收錄 9,300+ 隻全形態怪物彈珠圖鑑、立繪與數值，支援多陷阱交集與日文名稱反查。",
     icon: BookOpen,
   },
   {
@@ -100,6 +102,27 @@ const MOBILE_BOTTOM_ITEMS = [
 export function SiteHeader() {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
+  const [shortcutLabel, setShortcutLabel] = useState("⌘K");
+
+  useEffect(() => {
+    const isApple = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent);
+    setShortcutLabel(isApple ? "⌘K" : "Ctrl K");
+  }, []);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: close mobile drawer on route change
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileMenuOpen(false);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [mobileMenuOpen]);
 
   const isDataActive = DATA_LINKS.some((item) => pathname.startsWith(item.href));
   const isToolActive = TOOL_LINKS.some((item) => pathname.startsWith(item.href));
@@ -149,7 +172,7 @@ export function SiteHeader() {
                     資料查詢
                   </NavigationMenuTrigger>
                   <NavigationMenuContent>
-                    <ul className="grid w-[560px] grid-cols-2 gap-2 p-3">
+                    <ul className="grid w-[480px] grid-cols-2 gap-2 p-3 lg:w-[560px]">
                       {DATA_LINKS.map(({ href, title, description, icon: Icon }) => {
                         const active = pathname.startsWith(href);
                         return (
@@ -194,7 +217,7 @@ export function SiteHeader() {
                     攻略工具
                   </NavigationMenuTrigger>
                   <NavigationMenuContent>
-                    <ul className="grid w-[560px] grid-cols-2 gap-2 p-3">
+                    <ul className="grid w-[480px] grid-cols-2 gap-2 p-3 lg:w-[560px]">
                       {TOOL_LINKS.map(({ href, title, description, icon: Icon }) => {
                         const active = pathname.startsWith(href);
                         return (
@@ -249,14 +272,31 @@ export function SiteHeader() {
             </NavigationMenu>
           </div>
 
-          {/* Desktop Auth Control + Mobile Drawer Trigger */}
+          {/* Command Palette Trigger + Desktop Auth Control + Mobile Drawer Trigger */}
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setCommandOpen(true)}
+              aria-label="開啟全域快速搜尋"
+              title={`快速搜尋 (${shortcutLabel})`}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-zinc-200 bg-white/80 text-zinc-600 transition-colors hover:border-zinc-400 hover:bg-zinc-50 hover:text-zinc-950 sm:w-auto sm:gap-2 sm:px-3 md:w-9 md:gap-0 md:px-0 lg:w-auto lg:gap-2 lg:px-3 cursor-pointer"
+            >
+              <Search className="h-4 w-4 shrink-0" />
+              <span className="hidden text-xs font-medium sm:inline md:hidden lg:inline">
+                快速搜尋
+              </span>
+              <kbd className="hidden rounded-md border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 font-mono text-[10px] font-medium text-zinc-500 sm:inline-flex md:hidden lg:inline-flex">
+                {shortcutLabel}
+              </kbd>
+            </button>
+
             <UserMenu />
 
             <button
               type="button"
               onClick={() => setMobileMenuOpen((v) => !v)}
-              aria-label="展開選單"
+              aria-label={mobileMenuOpen ? "關閉選單" : "展開選單"}
+              aria-expanded={mobileMenuOpen}
               className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-zinc-200 bg-white/80 text-zinc-700 hover:text-zinc-950 md:hidden cursor-pointer"
             >
               {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
@@ -271,33 +311,45 @@ export function SiteHeader() {
               <div>
                 <p className="mb-2 px-2 text-xs font-semibold text-zinc-400">資料查詢</p>
                 <div className="grid gap-1">
-                  {DATA_LINKS.map(({ href, title, icon: Icon }) => (
-                    <Link
-                      key={href}
-                      href={href}
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-sm font-medium text-zinc-800 hover:bg-zinc-100"
-                    >
-                      <Icon className="h-4 w-4 text-zinc-500" />
-                      {title}
-                    </Link>
-                  ))}
+                  {DATA_LINKS.map(({ href, title, icon: Icon }) => {
+                    const active = pathname.startsWith(href);
+                    return (
+                      <Link
+                        key={href}
+                        href={href}
+                        onClick={() => setMobileMenuOpen(false)}
+                        className={cn(
+                          "flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-sm font-medium transition-colors",
+                          active ? "bg-zinc-950 text-white" : "text-zinc-800 hover:bg-zinc-100",
+                        )}
+                      >
+                        <Icon className={cn("h-4 w-4", active ? "text-white" : "text-zinc-500")} />
+                        {title}
+                      </Link>
+                    );
+                  })}
                 </div>
               </div>
               <div className="border-t border-zinc-100 pt-3">
                 <p className="mb-2 px-2 text-xs font-semibold text-zinc-400">攻略工具</p>
                 <div className="grid gap-1">
-                  {TOOL_LINKS.map(({ href, title, icon: Icon }) => (
-                    <Link
-                      key={href}
-                      href={href}
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-sm font-medium text-zinc-800 hover:bg-zinc-100"
-                    >
-                      <Icon className="h-4 w-4 text-zinc-500" />
-                      {title}
-                    </Link>
-                  ))}
+                  {TOOL_LINKS.map(({ href, title, icon: Icon }) => {
+                    const active = pathname.startsWith(href);
+                    return (
+                      <Link
+                        key={href}
+                        href={href}
+                        onClick={() => setMobileMenuOpen(false)}
+                        className={cn(
+                          "flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-sm font-medium transition-colors",
+                          active ? "bg-zinc-950 text-white" : "text-zinc-800 hover:bg-zinc-100",
+                        )}
+                      >
+                        <Icon className={cn("h-4 w-4", active ? "text-white" : "text-zinc-500")} />
+                        {title}
+                      </Link>
+                    );
+                  })}
                 </div>
               </div>
               <div className="border-t border-zinc-100 pt-3">
@@ -306,9 +358,19 @@ export function SiteHeader() {
                   <Link
                     href="/bot"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-sm font-medium text-zinc-800 hover:bg-zinc-100"
+                    className={cn(
+                      "flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-sm font-medium transition-colors",
+                      pathname.startsWith("/bot")
+                        ? "bg-zinc-950 text-white"
+                        : "text-zinc-800 hover:bg-zinc-100",
+                    )}
                   >
-                    <Bot className="h-4 w-4 text-zinc-500" />
+                    <Bot
+                      className={cn(
+                        "h-4 w-4",
+                        pathname.startsWith("/bot") ? "text-white" : "text-zinc-500",
+                      )}
+                    />
                     Discord Bot 教學與邀請
                   </Link>
                   <div className="flex items-center gap-4 px-2.5 pt-1 text-xs text-zinc-500">
@@ -358,6 +420,9 @@ export function SiteHeader() {
           })}
         </div>
       </nav>
+
+      {/* Global Command Palette (Cmd / Ctrl + K) */}
+      <CommandPalette open={commandOpen} onOpenChange={setCommandOpen} />
     </>
   );
 }
